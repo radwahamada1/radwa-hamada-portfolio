@@ -1,0 +1,154 @@
+---
+/**
+ * Easter egg (approved look D · sticky note): press ~ for a tiny terminal; on phones, tap the
+ * radwa.notebook logo three times. Everything it prints comes from the site's own data at build time.
+ */
+import { getCollection } from 'astro:content';
+import { person, brief, socials, sections } from '../data/site';
+import { fieldNotes } from '../data/notes';
+import { skillGroups } from '../data/skills';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order)
+  .map((p) => ({ id: p.id, title: p.data.title, stamp: p.data.stamp }));
+const data = {
+  name: `${person.first} ${person.last}`, role: person.role, brief, email: person.email, phone: person.phone,
+  projects,
+  awards: fieldNotes.filter((n) => n.category === 'achievement').map((n) => ({ head: n.headline ?? '', title: n.title, when: n.when })),
+  skills: skillGroups.map((g) => ({ title: g.title, items: g.skills.map((s) => s.name) })),
+  socials: socials.filter((s) => s.url).map((s) => ({ label: s.label, url: s.url })),
+  sections: sections.map((s) => ({ id: s.id, label: s.label })),
+};
+---
+<div class="term" id="term" role="dialog" aria-label="Terminal" aria-hidden="true" hidden>
+  <span class="tape" aria-hidden="true"></span>
+  <div class="bar"><span aria-hidden="true">radwa@notebook: ~</span><button type="button" class="x" id="term-close" aria-label="Close terminal">esc ✕</button></div>
+  <div class="out" id="term-out" aria-live="polite"></div>
+  <div class="row"><span class="ps" aria-hidden="true">~$</span><input id="term-in" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Command" /></div>
+</div>
+<script type="application/json" id="term-data" set:html={JSON.stringify(data)}></script>
+
+<style is:global>
+  .term { position: fixed; z-index: 80; right: calc(var(--nb-r, 0px) + 18px); bottom: calc(var(--nb-b, 0px) + 18px);
+    width: min(400px, calc(100vw - 32px)); background: #FFE873; color: #1B0F2E; border-radius: 2px; box-shadow: 6px 8px 0 #1B0F2E33;
+    font: 12.5px/1.55 var(--f-mono); transform: translateY(130%) rotate(2deg); transition: transform .45s cubic-bezier(.25,1.3,.4,1); }
+  .term.open { transform: translateY(0) rotate(1.2deg); }
+  .term .tape { position: absolute; top: -10px; left: 50%; width: 76px; height: 20px; background: #ffffffaa; transform: translateX(-50%) rotate(-3deg); }
+  .term .bar { display: flex; align-items: center; padding: 9px 14px; border-bottom: 1px dashed #0002; font-size: 11px; color: #6b5a00; }
+  .term .x { margin-left: auto; background: none; border: 0; color: #6b5a00; font: inherit; cursor: pointer; }
+  .term .x:focus-visible { outline: 2px solid #1B0F2E; }
+  .term .out { height: 230px; overflow: auto; padding: 10px 14px 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .term .row { display: flex; gap: 8px; padding: 0 14px 12px; }
+  .term input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #1B0F2E; font: inherit; caret-color: #B2304F; }
+  .term .ps { color: #B2304F; } .term .k { color: #1F6B4A; } .term .a { color: #B2304F; } .term .y { color: #7a3fb8; font-weight: 700; } .term .dim { color: #6b5a00; }
+  .term a { color: inherit; }
+  @media (max-width: 760px) { .term { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); } }
+  @media (prefers-reduced-motion: reduce) { .term { transition: none; } }
+</style>
+
+<script>
+  type Data = { name: string; role: string; brief: string; email: string; phone: string;
+    projects: { id: string; title: string; stamp: string }[]; awards: { head: string; title: string; when: string }[];
+    skills: { title: string; items: string[] }[]; socials: { label: string; url: string }[]; sections: { id: string; label: string }[] };
+  const term = document.getElementById('term') as HTMLElement;
+  const out = document.getElementById('term-out') as HTMLElement;
+  const input = document.getElementById('term-in') as HTMLInputElement;
+  const D: Data = JSON.parse(document.getElementById('term-data')!.textContent || '{}');
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const print = (html: string) => { out.insertAdjacentHTML('beforeend', html + '\n'); out.scrollTop = out.scrollHeight; };
+  const COMMANDS = ['help', 'whoami', 'ls projects', 'open ', 'skills', 'awards', 'contact', 'train --fun', 'theme night', 'theme paper', 'goto ', 'sudo hire radwa', 'clear', 'exit'];
+  let last: Element | null = null, hist: string[] = [], hi = 0, closeT = 0;
+
+  function open() {
+    clearTimeout(closeT); last = document.activeElement; term.hidden = false;
+    requestAnimationFrame(() => { term.classList.add('open'); term.setAttribute('aria-hidden', 'false'); });
+    if (!out.innerHTML) print(`<span class="y">radwa.notebook</span> terminal · type <span class="k">help</span> · ~ or esc to close`);
+    setTimeout(() => input.focus(), 60);
+  }
+  function close() {
+    term.classList.remove('open'); term.setAttribute('aria-hidden', 'true'); input.blur();
+    closeT = window.setTimeout(() => { term.hidden = true; }, 460);
+    if (last instanceof HTMLElement) last.focus();
+  }
+  const isOpen = () => term.classList.contains('open');
+  const onHome = () => !!document.getElementById(D.sections[0]?.id ?? 'index');
+
+  function run(raw: string) {
+    const cmd = raw.trim().replace(/\s+/g, ' ');
+    print(`<span class="ps">~$</span> ${esc(cmd)}`);
+    if (!cmd) return;
+    const [c, ...rest] = cmd.split(' '); const arg = rest.join(' ').toLowerCase();
+    switch (c.toLowerCase()) {
+      case 'help': print([['whoami', 'who wrote this notebook'], ['ls projects', "things I've built"], ['open <project>', 'read one in full'], ['skills', 'my toolbox'], ['awards', 'wins worth taping in'], ['contact', 'say hi'], ['train --fun', '…try it'], ['theme night|paper', ''], ['goto <section>', 'turn to a page'], ['clear · exit', '']].map(([a, b]) => `<span class="k">${esc(a)}</span>${b ? '  ' + b : ''}`).join('\n')); break;
+      case 'whoami': print(`<span class="y">${esc(D.name)}</span> · ${esc(D.role)}\n${esc(D.brief)}`); break;
+      case 'ls': print(D.projects.map((p) => `<span class="k">${esc(p.id)}</span>  ${esc(p.title)} <span class="dim">[${esc(p.stamp)}]</span>`).join('\n')); break;
+      case 'open': case 'cat': {
+        const p = D.projects.find((q) => q.id === arg || q.title.toLowerCase() === arg);
+        if (p) { print(`<span class="dim">opening ${esc(p.title)}…</span>`); setTimeout(() => { location.href = `/projects/${p.id}/`; }, 350); }
+        else print(`no project called "${esc(arg)}". try <span class="k">ls projects</span>`);
+        break;
+      }
+      case 'skills': print(D.skills.map((g) => `<span class="a">${esc(g.title)}</span>\n  ${g.items.map(esc).join(' · ')}`).join('\n')); break;
+      case 'awards': print(D.awards.map((a) => `<span class="a">${esc(a.head || '✶')}</span>  ${esc(a.title)} <span class="dim">(${esc(a.when)})</span>`).join('\n')); break;
+      case 'contact': print([`<span class="k">email</span>   <a href="mailto:${esc(D.email)}">${esc(D.email)}</a>`, `<span class="k">phone</span>   ${esc(D.phone)}`, ...D.socials.map((s) => `<span class="k">${esc(s.label.toLowerCase())}</span>  <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>`)].join('\n')); break;
+      case 'train': train(); break;
+      case 'theme': {
+        if (arg !== 'night' && arg !== 'paper') { print('usage: theme night|paper'); break; }
+        const btn = document.getElementById('night-toggle'); const night = document.documentElement.dataset.theme === 'night';
+        if (!btn) print('the theme switch lives on the home page');
+        else { if ((arg === 'night') !== night) btn.click(); print(`theme → ${arg}`); }
+        break;
+      }
+      case 'goto': {
+        const s = D.sections.find((q) => q.id.startsWith(arg) || q.label.toLowerCase().startsWith(arg));
+        if (!arg || !s) { print(`sections: ${D.sections.map((q) => q.id).join(' ')}`); break; }
+        print(`turning to ${esc(s.label)}…`);
+        const tab = document.querySelector<HTMLAnchorElement>(`a[data-nb-tab][href="#${s.id}"]`);
+        if (tab && tab.offsetParent) { close(); tab.click(); }
+        else if (onHome()) { close(); location.hash = s.id; }
+        else location.href = `/#${s.id}`;
+        break;
+      }
+      case 'sudo': print(cmd.toLowerCase() === 'sudo hire radwa' ? `<span class="dim">[sudo] password for visitor:</span> ********\n<span class="y">permission granted ✶</span>  say hi → <a href="mailto:${esc(D.email)}">${esc(D.email)}</a>` : 'nice try 😄'); break;
+      case 'clear': out.innerHTML = ''; break;
+      case 'exit': close(); break;
+      default: print(`command not found: ${esc(c)}. try <span class="k">help</span>`);
+    }
+  }
+  function train() {
+    input.disabled = true; let e = 1; const total = 8;
+    print('<span class="dim">loading dataset: curiosity.csv …</span>');
+    const tick = () => {
+      const loss = (2.4 * Math.exp(-0.42 * e) + 0.03 * Math.random()).toFixed(3);
+      print(`epoch ${e}/${total} ${'█'.repeat(e * 2).padEnd(total * 2, '░')} loss ${loss}`);
+      if (++e <= total) setTimeout(tick, 240);
+      else { print('<span class="y">✓ converged.</span> early stopping: off to the gym to count reps 💪'); input.disabled = false; input.focus(); }
+    };
+    setTimeout(tick, 380);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    const typing = t !== input && !!t.closest?.('input, textarea, select, [contenteditable]');
+    if ((e.key === '~' || e.key === '`') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); isOpen() ? close() : open(); return; }
+    if (e.key === 'Escape' && isOpen()) close();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { const v = input.value; if (v.trim()) { hist.push(v); hi = hist.length; } input.value = ''; run(v); }
+    else if (e.key === 'ArrowUp') { if (hi > 0) input.value = hist[--hi]; e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { if (hi < hist.length - 1) input.value = hist[++hi]; else { hi = hist.length; input.value = ''; } e.preventDefault(); }
+    else if (e.key === 'Tab') {
+      const m = COMMANDS.filter((c) => c.startsWith(input.value));
+      if (input.value && m.length) { e.preventDefault(); if (m.length === 1) input.value = m[0]; else print(`<span class="dim">${m.join('   ')}</span>`); }
+    }
+  });
+  document.getElementById('term-close')!.addEventListener('click', close);
+
+  /* phones: three quick taps on the radwa.notebook logo */
+  const brand = document.querySelector<HTMLAnchorElement>('.brand');
+  if (brand) {
+    let taps: number[] = [];
+    brand.addEventListener('click', (e) => {
+      const now = performance.now(); taps = [...taps.filter((t) => now - t < 700), now];
+      if (taps.length >= 3) { e.preventDefault(); taps = []; open(); }
+    });
+  }
+</script>

@@ -1,0 +1,54 @@
+---
+/**
+ * Phones only: the five chapters as a bottom bar (round 9). On larger screens the notebook tabs
+ * are the one menu, so this stays hidden there.
+ */
+import { sections } from '../data/site';
+---
+<nav class="margin-map" aria-label="Chapters">
+  <ol>
+    {sections.map((s, i) => (
+      <li>
+        <a href={`#${s.id}`} data-map-link={s.id} aria-current={i === 0 ? 'location' : undefined}>
+          <span class="node" aria-hidden="true">{s.mark}</span>
+          <span class="label">{s.label}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .margin-map { display: none; }
+  @media (max-width: 760px) {
+    .margin-map {
+      display: block; position: fixed; z-index: 30; left: var(--nb-l, 0px); right: var(--nb-r, 0px); bottom: var(--nb-b, 0px);
+      padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+      background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(6px); border-top: 1.5px solid var(--ink);
+    }
+    ol { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 480px; }
+    a { display: grid; justify-items: center; gap: 2px; text-decoration: none; color: var(--muted); padding: 2px 0; }
+    .node { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); font: 600 10px var(--f-mono); color: var(--ink); transition: background-color .25s ease, transform .25s var(--ease-out); }
+    .label { font: 600 10px var(--f-mono); white-space: nowrap; }
+    a[aria-current] .node { background: var(--marker); color: var(--marker-ink); transform: scale(1.12); }
+    a[aria-current] .label { color: var(--ink); }
+  }
+  @media (prefers-reduced-motion: reduce) { .node { transition: none; } }
+</style>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-map-link]'));
+  const targets = links.map((a) => document.getElementById(a.dataset.mapLink ?? '')).filter((el): el is HTMLElement => el !== null);
+  const setCurrent = (id: string) => links.forEach((a) => (a.dataset.mapLink === id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+  /* the current chapter is the one crossing a reading line 40% down the screen */
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const line = window.innerHeight * 0.4;
+    const hit = targets.find((t) => { const r = t.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
+    if (hit) setCurrent(hit.id);
+  };
+  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  document.addEventListener('nb:show', (e) => setCurrent((e as CustomEvent<string>).detail));
+  if (targets.length && !document.documentElement.classList.contains('nb-solo')) { window.addEventListener('scroll', schedule, { passive: true }); window.addEventListener('resize', schedule); update(); }
+</script>

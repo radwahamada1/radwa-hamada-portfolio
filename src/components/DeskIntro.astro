@@ -1,0 +1,295 @@
+---
+/**
+ * Opening scene (approved round 17): the live notebook lies on a desk. Click it and the camera dives
+ * into the page until you are inside the story. Shown once per visit, on the home page only, never with
+ * a #link or reduced motion (decided before first paint by the inline script in Base.astro).
+ * Desk: lamp = night mode · mug = music · dumbbell = fun fact · radio = rain / café · plant (decor) ·
+ * a sticky note with the time in Cairo. Also here: margin doodles that draw on each page turn.
+ */
+import { person, funFact } from '../data/site';
+---
+<div class="desk-layer" id="desk-layer" hidden>
+  <div class="desk-glow" aria-hidden="true"></div>
+
+  <button type="button" class="dobj d-lamp" id="desk-lamp" aria-pressed="false" aria-label="Desk lamp: switch night mode">
+    <svg viewBox="0 0 190 230" aria-hidden="true"><ellipse cx="60" cy="214" rx="54" ry="12" fill="#00000055"/><rect x="18" y="196" width="84" height="18" rx="6" fill="#2d2d38"/><path d="M58 198 L72 110 L132 58" stroke="#2d2d38" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="72" cy="110" r="8" fill="#3d3d4a"/><path d="M108 40 L176 70 L150 120 L96 88 Z" fill="#7928CA"/><path class="bulb" d="M150 120 L96 88" stroke="#FFC928" stroke-width="5"/></svg>
+    <span class="dl"><span class="dn">lamp · </span>night</span>
+  </button>
+
+  <div class="d-clock" aria-live="polite">
+    <span class="tape" aria-hidden="true"></span>
+    <p class="t"><b id="desk-time">--:--</b><small>Cairo</small></p>
+    <p class="m" id="desk-line"></p>
+  </div>
+
+  <button type="button" class="dobj d-radio" id="desk-radio" aria-label="Radio: rain or café sound (off)">
+    <svg viewBox="0 0 150 110" aria-hidden="true"><ellipse cx="75" cy="104" rx="66" ry="6" fill="#00000050"/><rect x="8" y="22" width="134" height="78" rx="12" fill="#C9A4FF" stroke="#1B0F2E" stroke-width="3"/><path d="M40 22 L70 4" stroke="#1B0F2E" stroke-width="3"/><rect x="18" y="34" width="66" height="54" rx="6" fill="#1B0F2E"/><path d="M24 44h54M24 54h54M24 64h54M24 74h54" stroke="#3d2a5e" stroke-width="4"/><g class="dial"><circle cx="112" cy="60" r="18" fill="#FFFDF6" stroke="#1B0F2E" stroke-width="3"/><path d="M112 60 L112 46" stroke="#7928CA" stroke-width="4" stroke-linecap="round"/></g></svg>
+    <span class="dl"><span class="dn">radio · </span><span id="desk-radio-l">rain/café</span></span>
+  </button>
+
+  <button type="button" class="dobj d-mug" id="desk-mug" aria-pressed="false" aria-label="Coffee mug: play music">
+    <svg viewBox="0 -14 130 164" aria-hidden="true"><g class="steam"><path d="M40 40 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M58 40 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M76 40 q-8 -12 0 -24 q8 -12 0 -24"/></g><ellipse cx="60" cy="140" rx="54" ry="9" fill="#00000050"/><path d="M14 52 h92 v62 a24 24 0 0 1 -24 24 h-44 a24 24 0 0 1 -24 -24 z" fill="#FF75A8" stroke="#1B0F2E" stroke-width="3"/><path d="M106 66 h8 a16 16 0 0 1 0 32 h-8" fill="none" stroke="#1B0F2E" stroke-width="7"/><ellipse cx="60" cy="52" rx="46" ry="8" fill="#5b3a22" stroke="#1B0F2E" stroke-width="3"/><text x="60" y="100" font-family="Kalam, cursive" font-size="18" fill="#1B0F2E" text-anchor="middle">ai ✶</text></svg>
+    <span class="dl"><span class="dn">mug · </span>music</span>
+  </button>
+
+  <button type="button" class="dobj d-bell" id="desk-bell" aria-expanded="false" aria-controls="desk-fact" aria-label="Dumbbell: fun fact">
+    <svg viewBox="0 0 190 90" aria-hidden="true"><ellipse cx="95" cy="80" rx="80" ry="8" fill="#00000050"/><rect x="40" y="38" width="110" height="12" rx="6" fill="#b9b9c6"/><rect x="22" y="14" width="26" height="60" rx="8" fill="#1B0F2E"/><rect x="8" y="22" width="18" height="44" rx="6" fill="#2d2d38"/><rect x="142" y="14" width="26" height="60" rx="8" fill="#1B0F2E"/><rect x="164" y="22" width="18" height="44" rx="6" fill="#2d2d38"/><rect x="85" y="38" width="20" height="12" fill="#FFC928"/></svg>
+    <span class="dl"><span class="dn">dumbbell · </span>fun fact</span>
+  </button>
+
+  <div class="dobj d-plant" aria-hidden="true">
+    <svg viewBox="0 0 110 170"><ellipse cx="55" cy="164" rx="40" ry="6" fill="#00000050"/><g class="leaves"><path d="M55 110 C30 90 20 60 28 40 C46 58 56 84 55 110Z" fill="#2E8B57"/><path d="M55 110 C78 88 92 62 86 36 C66 56 56 84 55 110Z" fill="#3AA66B"/><path d="M55 112 C50 80 52 40 58 14 C70 44 66 84 55 112Z" fill="#45B97A"/></g><path d="M26 108 h58 l-8 54 h-42 z" fill="#E7C2A0" stroke="#1B0F2E" stroke-width="3"/><path d="M22 104 h66 v10 h-66 z" fill="#D9A97F" stroke="#1B0F2E" stroke-width="3"/></svg>
+  </div>
+
+  <div class="d-fact" id="desk-fact" hidden>
+    <span class="lbl">fun fact</span>
+    <p>{funFact}</p>
+  </div>
+
+  <button type="button" class="d-skip" id="desk-skip">skip intro →</button>
+</div>
+
+<button type="button" class="desk-cover" id="desk-cover" hidden aria-label="Open the notebook">
+  <span class="band" aria-hidden="true"></span>
+  <span class="foil" aria-hidden="true"><b>{person.first}<br />{person.last}</b><span>{person.role}</span></span>
+  <span class="lab" aria-hidden="true">radwa.notebook · vol. 2026</span>
+  <span class="hint" aria-hidden="true">click to open ✶</span>
+</button>
+
+<div class="nb-doodles" id="nb-doodles" aria-hidden="true">
+  <svg class="dd-l" viewBox="0 0 130 40"><path style="--d:.15s" d="M6 30 q20 -18 42 -4 t44 -4" /><path style="--d:.6s" d="M84 18 l10 4 l-6 9" /></svg>
+  <svg class="dd-r" viewBox="0 0 120 50"><path style="--d:.3s" d="M86 40 l8 -22 l8 22 l-20 -14 h24 z" /><path style="--d:.7s" d="M6 40 c6 -12 18 -12 24 0 s18 12 24 0" /></svg>
+</div>
+
+<style is:global>
+  /* ---------- the desk (only while html.intro) ---------- */
+  html.intro { height: 100%; overflow: hidden; background: #3b271b; }
+  html.intro::before {
+    content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+    background:
+      repeating-linear-gradient(92deg, #0000 0 38px, #00000016 38px 40px, #0000 40px 90px, #ffffff0b 90px 91px),
+      repeating-linear-gradient(88deg, #0000 0 160px, #00000010 160px 166px),
+      radial-gradient(ellipse at 50% 45%, #6B4A35 0%, #563a29 45%, #3b271b 100%);
+    transition: transform 1.7s cubic-bezier(.62,0,.22,1), filter .8s ease;
+  }
+  html.intro[data-theme="night"]::before { filter: brightness(.42) saturate(.8); }
+  html.intro body {
+    height: 100vh; height: 100dvh; transform: scale(.58) rotate(-1.2deg);
+    box-shadow: 0 40px 80px #000a, 0 10px 20px #0007; border-radius: 10px;
+  }
+  html.intro main { max-height: calc(100dvh - var(--nb-t) - var(--nb-b)); overflow: hidden; }
+  html.intro .loader, html.intro .skip-link { display: none !important; }
+  .desk-layer, .desk-cover { display: none; }
+  html.intro .desk-layer {
+    display: block; position: fixed; inset: 0; z-index: 90; pointer-events: none;
+    transform: rotate(1.2deg) scale(1.7241); --u: min(1vw, 1.55vh);
+  }
+  html.intro .desk-cover { display: block; }
+
+  /* the cover lies on the live notebook and swings open */
+  .desk-cover {
+    position: fixed; inset: 0; z-index: 85; border: 0; padding: 0; cursor: pointer; transform-origin: 0 50%;
+    background: #3A1F63; background-image: radial-gradient(#ffffff12 1px, transparent 1.5px), linear-gradient(135deg, #ffffff0a, #0000 40%); background-size: 12px 12px, 100% 100%;
+    box-shadow: inset 0 0 0 2px #ffffff14, inset 34px 0 0 #2a1450; border-radius: 10px;
+    transition: transform 1.1s cubic-bezier(.3,.7,.2,1), opacity .35s ease .8s;
+  }
+  .desk-cover.open { transform: perspective(2600px) rotateY(-160deg); opacity: 0; pointer-events: none; }
+  .desk-cover:focus-visible { outline: 6px solid #FFC928; outline-offset: -6px; }
+  .desk-cover .foil { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; width: 90%; }
+  .desk-cover .foil b {
+    display: block; font: 800 clamp(64px, 11vw, 150px)/.92 var(--f-display); letter-spacing: -.045em;
+    background: linear-gradient(115deg, #9C7A2E 0%, #F5DC8C 30%, #FFF4C9 45%, #D6AE4E 60%, #8E6B22 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 #0008);
+  }
+  .desk-cover .foil span { display: block; margin-top: 20px; font: 600 clamp(14px, 1.6vw, 20px) var(--f-mono); letter-spacing: .24em; color: #E9D49A; text-transform: uppercase; }
+  .desk-cover .lab { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%) rotate(-2deg); background: #F3ECFC; color: #1B0F2E; padding: 14px 30px; font: 400 clamp(14px, 1.5vw, 20px) var(--f-mono); box-shadow: 0 6px 0 #0003; white-space: nowrap; }
+  .desk-cover .band { position: absolute; top: -6px; bottom: -6px; right: 12%; width: 22px; border-radius: 6px; background: linear-gradient(90deg, #c2185b, #ff4f93, #c2185b); transition: transform .35s cubic-bezier(.5,-0.5,.6,1.5), opacity .35s; }
+  .desk-cover.snap .band { transform: translateX(160px) scaleY(.8); opacity: 0; }
+  .desk-cover .hint { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font: 400 clamp(26px, 3vw, 38px) var(--f-hand); color: #FFC928; }
+
+  /* desk objects (positions in the un-scaled viewport) */
+  .dobj { position: absolute; pointer-events: auto; border: 0; padding: 0; background: none; cursor: pointer; color: #FFFDF6; transition: transform .2s ease, opacity .9s ease, filter .9s ease; }
+  .dobj svg { display: block; width: 100%; height: auto; overflow: visible; }
+  button.dobj:hover, button.dobj:focus-visible { transform: translateY(-4px); }
+  button.dobj:focus-visible { outline: 3px solid #FFC928; outline-offset: 4px; border-radius: 8px; }
+  .dl { display: block; margin-top: 4px; font: 600 11px var(--f-mono); letter-spacing: .03em; text-align: center; white-space: nowrap; color: #FFFDF6; text-shadow: 0 1px 2px #000a; }
+  .d-lamp { left: calc(2 * var(--u)); top: calc(4 * var(--u)); width: calc(15 * var(--u)); }
+  .d-clock { left: auto; right: calc(3 * var(--u)); top: calc(6 * var(--u)); width: calc(18 * var(--u)); min-width: 170px; }
+  .d-radio { right: calc(5 * var(--u)); top: 44%; width: calc(12 * var(--u)); }
+  .d-mug { right: calc(8 * var(--u)); bottom: calc(5 * var(--u)); width: calc(9 * var(--u)); }
+  .d-bell { left: 27%; bottom: calc(2 * var(--u)); width: calc(13 * var(--u)); }
+  .d-plant { left: calc(4 * var(--u)); bottom: calc(4 * var(--u)); width: calc(8 * var(--u)); cursor: default; }
+  .d-plant:hover .leaves { animation: desk-sway 1.6s ease-in-out infinite; }
+  .d-plant .leaves { transform-origin: 55px 110px; }
+  @keyframes desk-sway { 30% { transform: rotate(-6deg); } 70% { transform: rotate(5deg); } }
+  .d-lamp .bulb { opacity: .35; transition: opacity .4s; }
+  [data-theme="night"] .d-lamp .bulb { opacity: 1; }
+  .desk-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease;
+    background: radial-gradient(ellipse 48% 52% at 16% 18%, #FFD98A55 0%, #FFC92818 45%, #0000 70%); mix-blend-mode: screen; }
+  [data-theme="night"] .desk-glow { opacity: 1; }
+  .d-mug .steam path { fill: none; stroke: #ffffffaa; stroke-width: 3; stroke-linecap: round; opacity: 0; }
+  .d-mug[aria-pressed="true"] .steam path { animation: desk-steam 2.4s ease-in-out infinite; }
+  .d-mug[aria-pressed="true"] .steam path:nth-child(2) { animation-delay: .8s; }
+  .d-mug[aria-pressed="true"] .steam path:nth-child(3) { animation-delay: 1.6s; }
+  @keyframes desk-steam { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-18px); } }
+  .d-radio .dial { transform-origin: 112px 60px; transition: transform .4s; }
+  .d-radio[data-m="1"] .dial { transform: rotate(60deg); }
+  .d-radio[data-m="2"] .dial { transform: rotate(130deg); }
+
+  .d-clock { position: absolute; pointer-events: auto; background: #FFF3A8; padding: 14px 16px 12px; box-shadow: 0 12px 24px #0006; transform: rotate(3deg); transition: opacity .9s ease, filter .9s ease, transform .9s ease; }
+  .d-clock .tape { position: absolute; left: 50%; top: -10px; width: 70px; height: 20px; background: #ffffffb0; transform: translateX(-50%) rotate(-4deg); }
+  .d-clock .t { margin: 0; font: 700 clamp(24px, calc(2.6 * var(--u)), 36px) var(--f-mono); letter-spacing: -.02em; color: #1B0F2E; line-height: 1.1; }
+  .d-clock .t small { font-size: 11px; letter-spacing: .14em; margin-left: 6px; color: #6b5a1a; text-transform: uppercase; }
+  .d-clock .m { margin: 6px 0 0; font: 400 clamp(15px, calc(1.45 * var(--u)), 19px)/1.3 var(--f-hand); color: #3d2a00; }
+
+  .d-fact { position: absolute; pointer-events: auto; left: 18%; bottom: calc(13 * var(--u)); width: min(300px, 70vw); background: #FF75A8; color: #1B0F2E; padding: 18px 18px 14px; box-shadow: 0 14px 28px #0007; transform: rotate(-5deg); animation: desk-pop .4s cubic-bezier(.3,1.5,.5,1); }
+  .d-fact[hidden] { display: none; }
+  .d-fact .lbl { font: 600 10.5px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .d-fact p { margin: 4px 0 0; font: 400 18px/1.3 var(--f-hand); }
+  @keyframes desk-pop { from { transform: rotate(-5deg) scale(.4); opacity: 0; } }
+
+  .d-skip { position: absolute; pointer-events: auto; right: 16px; bottom: 14px; font: 600 12px var(--f-mono); color: #F8F0FF; background: #0008; border: 1px solid #F8F0FF55; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .d-skip:focus-visible { outline: 2px solid #FFC928; outline-offset: 2px; }
+
+  /* portrait screens (phones, tablets upright): objects above and below the notebook */
+  @media (max-aspect-ratio: 4/5) {
+    html.intro body { transform: scale(.6) rotate(-1deg); }
+    html.intro .desk-layer { transform: rotate(1deg) scale(1.6667); --u: 1vw; }
+    .d-lamp { left: 3vw; top: 2vh; width: 20vw; }
+    .d-clock { right: 4vw; top: 3vh; width: 46vw; min-width: 0; padding: 10px 12px 8px; }
+    .d-clock .t { font-size: clamp(18px, 6vw, 30px); }
+    .d-clock .m { font-size: clamp(12px, 3.6vw, 17px); }
+    .d-radio, .d-mug, .d-bell, .d-plant { top: auto; bottom: 3.5vh; }
+    .d-plant { left: 3vw; width: 13vw; bottom: 3vh; }
+    .d-bell { left: 21vw; width: 22vw; }
+    .d-mug { right: auto; left: 50vw; width: 15vw; }
+    .d-radio { right: 4vw; width: 22vw; }
+    .dl { font-size: 10px; }
+    .dn { display: none; }
+    .d-fact { left: 50%; bottom: 20vh; margin-left: min(-150px, -35vw); }
+    .d-skip { bottom: auto; top: auto; right: 50%; transform: translateX(50%); bottom: 0.6vh; padding: 3px 10px; font-size: 10.5px; }
+  }
+
+  /* ---------- the dive ---------- */
+  html.intro.diving body { transition: transform 1.7s cubic-bezier(.62,0,.22,1), box-shadow 1.7s ease, border-radius 1.7s ease; transform: none; box-shadow: none; border-radius: 0; }
+  html.intro.diving::before { transform: scale(2.6); }
+  html.intro.diving .desk-layer { transition: transform 1.7s cubic-bezier(.62,0,.22,1); transform: none; }
+  html.intro.diving .desk-layer .dobj, html.intro.diving .desk-layer .d-clock, html.intro.diving .desk-layer .d-fact { transition: transform 1.3s cubic-bezier(.55,0,.3,1), opacity 1s ease, filter 1.1s ease; opacity: 0; filter: blur(10px); }
+  html.intro.diving .d-skip { opacity: 0; }
+
+  /* ---------- margin doodles (draw on each chapter) ---------- */
+  .nb-doodles { position: fixed; z-index: 25; pointer-events: none; inset: 0; }
+  .nb-doodles svg { position: absolute; overflow: visible; }
+  .nb-doodles .dd-l { left: calc(var(--nb-l) + 26px); bottom: calc(var(--nb-b) + 14px); width: 72px; }
+  .nb-doodles .dd-r { right: calc(var(--nb-r) + 54px); bottom: calc(var(--nb-b) + 12px); width: 120px; }
+  .nb-doodles path { fill: none; stroke: var(--pen, #7928CA); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .75;
+    stroke-dasharray: 200; stroke-dashoffset: 200; }
+  .nb-doodles.draw path { animation: nb-dd 1.1s ease forwards; animation-delay: var(--d); }
+  @keyframes nb-dd { to { stroke-dashoffset: 0; } }
+  [data-theme="night"] .nb-doodles path { stroke: #C9A4FF; }
+  @media (max-width: 760px) { .nb-doodles { display: none; } }
+
+
+  @media (prefers-reduced-motion: reduce) {
+    .nb-doodles path { stroke-dashoffset: 0 !important; animation: none !important; }
+  }
+</style>
+
+<script>
+  import { music } from '../scripts/music';
+  import { getAmbience, nextAmbience, AMB_NAMES } from '../scripts/ambience';
+
+  const root = document.documentElement;
+  const $ = (id: string) => document.getElementById(id);
+
+  /* ---------- margin doodles: draw again on every chapter ---------- */
+  const dood = $('nb-doodles');
+  const redraw = () => { if (!dood) return; dood.classList.remove('draw'); void dood.getBoundingClientRect(); dood.classList.add('draw'); };
+  document.addEventListener('nb:show', redraw);
+
+  /* ---------- the opening desk ---------- */
+  const layer = $('desk-layer'), cover = $('desk-cover') as HTMLButtonElement | null;
+  if (root.classList.contains('intro') && layer && cover) {
+    layer.hidden = false; cover.hidden = false;
+    const blocked = Array.from(document.body.children).filter((el) => el !== layer && el !== cover && !el.matches('script'));
+    blocked.forEach((el) => ((el as HTMLElement).inert = true));
+
+    /* lamp: night mode, same switch and memory as the "Night notebook" button */
+    const lamp = $('desk-lamp')!;
+    const syncLamp = () => lamp.setAttribute('aria-pressed', String(root.dataset.theme === 'night'));
+    lamp.addEventListener('click', () => {
+      const night = root.dataset.theme !== 'night';
+      if (night) root.dataset.theme = 'night'; else delete root.dataset.theme;
+      try { localStorage.setItem('notebook-theme', night ? 'night' : 'paper'); } catch { /* storage blocked */ }
+      syncLamp(); window.dispatchEvent(new Event('nb-theme'));
+    });
+    syncLamp();
+
+    /* Cairo time on the sticky note */
+    const line = (h: number) => h < 6 ? 'Radwa’s probably asleep 😴' : h < 9 ? 'morning in Cairo, coffee first ☕' : h < 18 ? 'she’s probably coding right now 💻' : h < 21 ? 'evening in Cairo, maybe at the gym 🏋️' : 'late in Cairo, maybe still coding 🌙';
+    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const tick = () => {
+      const parts = fmt.formatToParts(new Date());
+      const h = Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 24, m = parts.find((p) => p.type === 'minute')?.value ?? '00';
+      $('desk-time')!.textContent = `${String(h).padStart(2, '0')}:${m}`;
+      $('desk-line')!.textContent = `it’s ${h % 12 || 12} ${h < 12 ? 'am' : 'pm'} in Cairo: ${line(h)}`;
+    };
+    tick(); const clockTimer = setInterval(tick, 20000);
+
+    /* mug: the site's own lo-fi music */
+    const mug = $('desk-mug')!;
+    const syncMug = () => mug.setAttribute('aria-pressed', String(music.playing));
+    mug.addEventListener('click', async () => {
+      if (music.playing) music.stop(); else await music.start();
+      try { localStorage.setItem('notebook-music', music.playing ? '1' : '0'); } catch { /* storage blocked */ }
+      syncMug();
+    });
+    window.addEventListener('nb-music', syncMug); syncMug();
+
+    /* radio: rain / café */
+    const radio = $('desk-radio')!;
+    const syncRadio = () => { const m = getAmbience(); radio.dataset.m = String(m); $('desk-radio-l')!.textContent = m ? AMB_NAMES[m] : 'rain/café'; radio.setAttribute('aria-label', `Radio: rain or café sound (${AMB_NAMES[m]})`); };
+    radio.addEventListener('click', nextAmbience);
+    window.addEventListener('nb-amb', syncRadio); syncRadio();
+
+    /* dumbbell: fun fact */
+    const bell = $('desk-bell')!, fact = $('desk-fact')!;
+    bell.addEventListener('click', () => { fact.hidden = !fact.hidden; bell.setAttribute('aria-expanded', String(!fact.hidden)); });
+
+    /* finishing: hand the page back to the site */
+    let done = false;
+    function finish() {
+      if (done) return; done = true;
+      clearInterval(clockTimer);
+      root.classList.remove('intro', 'diving');
+      layer!.remove(); cover!.remove();
+      blocked.forEach((el) => ((el as HTMLElement).inert = false));
+      window.dispatchEvent(new Event('resize'));
+      redraw();
+      document.querySelector<HTMLElement>('main')?.focus({ preventScroll: true });
+    }
+
+    /* the dive: band snaps, cover swings open, the camera falls into the page */
+    let diving = false;
+    function dive() {
+      if (diving) return; diving = true;
+      cover!.classList.add('snap');
+      setTimeout(() => cover!.classList.add('open'), 340);
+      setTimeout(() => {
+        // every object flies past the camera, away from the centre
+        const cx = innerWidth / 2, cy = innerHeight / 2;
+        layer!.querySelectorAll<HTMLElement>('.dobj, .d-clock, .d-fact').forEach((el) => {
+          const r = el.getBoundingClientRect(), ex = r.left + r.width / 2 - cx, ey = r.top + r.height / 2 - cy;
+          el.style.transform = `translate(${ex * 1.4}px, ${ey * 1.4}px) scale(2.2) rotate(${ex > 0 ? 14 : -14}deg)`;
+        });
+        root.classList.add('diving');
+      }, 1000);
+      setTimeout(finish, 2800);
+    }
+    cover.addEventListener('click', dive);
+    $('desk-skip')!.addEventListener('click', finish);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !done) finish(); });
+  } else {
+    layer?.remove(); cover?.remove();
+  }
+</script>

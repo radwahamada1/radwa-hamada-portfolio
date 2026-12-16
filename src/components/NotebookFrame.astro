@@ -1,0 +1,152 @@
+---
+/**
+ * Notebook presentation layer (approved concept A + realistic page turns).
+ * Puts the existing site inside a notebook: hard-cover board, page-edge stack, stitched spine,
+ * bookmark tabs for the existing sections, a cover that opens on first visit, and page turns.
+ * It does not change any content, styles or interactions of the site itself.
+ */
+import { sections } from '../data/site';
+interface Props { tabs?: boolean }
+const { tabs = true } = Astro.props;
+const colors = ['#FFC928', '#FF75A8', '#C45BFF', '#9FE3C8'];
+/* short tab names so they fit on a bookmark; the full section name stays for screen readers */
+const short: Record<string, string> = { index: 'hi', road: 'my path', experiments: 'what I build', skills: 'toolbox', 'say-hi': "let's talk" };
+---
+<div class="nb-board nb-board-t" aria-hidden="true"></div><div class="nb-board nb-board-b" aria-hidden="true"></div><div class="nb-board nb-board-l" aria-hidden="true"></div><div class="nb-board nb-board-r" aria-hidden="true"></div>
+<div class="nb-hole" id="nb-hole" aria-hidden="true"></div>
+<div class="nb-spine" aria-hidden="true"></div>
+<div class="nb-stitch" aria-hidden="true"></div>
+<canvas class="nb-curl" id="nb-curl" aria-hidden="true"></canvas>
+<div class="nb-progress" aria-hidden="true"><b id="nb-progress"></b></div>
+
+{!tabs && <span class="nb-notabs" hidden></span>}
+{tabs && (
+  <>
+    <div class="nb-corner" id="nb-corner" title="drag the corner to turn the page" aria-hidden="true"></div>
+    <nav class="nb-tabs" aria-label="Notebook tabs">
+      {sections.map((s, i) => (
+        <a href={`#${s.id}`} data-nb-tab aria-label={`Chapter ${s.mark}: ${s.label}`} style={`--tab:${colors[i % colors.length]}`}><span>{short[s.id] ?? s.label}</span></a>
+      ))}
+    </nav>
+    <button type="button" class="nb-sound nb-music" id="nb-music" aria-pressed="false" title="Soft lo-fi music, made live in your browser"><span aria-hidden="true">♫</span> <span class="t">music</span></button>
+    <button type="button" class="nb-sound" id="nb-sound" aria-pressed="true" title="Paper sound when pages turn"><span aria-hidden="true">♪</span> <span class="t">sound on</span></button>
+    <button type="button" class="nb-sound nb-amb" id="nb-amb" aria-pressed="false" title="Soft rain or café sound, made live in your browser"><span aria-hidden="true">☂</span> <span class="t">rain/café</span></button>
+  </>
+)}
+
+<style is:global>
+  :root {
+    --nb-t: clamp(12px, 1.8vw, 24px);
+    --nb-b: var(--nb-t);
+    --nb-l: var(--nb-t);
+    --nb-tab: 46px;
+    --nb-r: calc(var(--nb-t) + var(--nb-tab));
+    --nb-board: #2B1652;
+  }
+  :root:has(.nb-notabs) { --nb-tab: 0px; }
+  html { scroll-padding-top: var(--nb-t); }
+  body { padding: var(--nb-t) var(--nb-r) var(--nb-b) var(--nb-l); }
+
+  /* hard-cover board: four strips around the page (cheap to paint) */
+  .nb-board { position: fixed; z-index: 39; pointer-events: none; background: var(--nb-board);
+    background-image: radial-gradient(#ffffff0c 1px, transparent 1.5px); background-size: 12px 12px; }
+  .nb-board-t { top: 0; left: 0; right: 0; height: var(--nb-t); }
+  .nb-board-b { bottom: 0; left: 0; right: 0; height: var(--nb-b); }
+  .nb-board-l { top: 0; bottom: 0; left: 0; width: var(--nb-l); }
+  .nb-board-r { top: 0; bottom: 0; right: 0; width: var(--nb-r); }
+  /* the page outline: rounded corners and the stack of page edges peeking out */
+  .nb-hole {
+    position: fixed; z-index: 40; pointer-events: none;
+    top: var(--nb-t); right: var(--nb-r); bottom: var(--nb-b); left: var(--nb-l);
+    border-radius: 2px 6px 6px 2px; outline: 1px solid #0000;
+    box-shadow: 2px 2px 0 #E7DCF6, 4px 4px 0 #D9CBEE, 6px 6px 0 #E7DCF6, 8px 8px 0 #CDBDE6, 0 0 0 1px #1B0F2E22;
+  }
+  .nb-spine { position: fixed; z-index: 41; pointer-events: none; top: var(--nb-t); bottom: var(--nb-b); left: var(--nb-l); width: 30px; background: linear-gradient(90deg, #1B0F2E33, #1B0F2E10 45%, transparent); }
+  .nb-stitch { position: fixed; z-index: 42; pointer-events: none; top: calc(var(--nb-t) + 10px); bottom: calc(var(--nb-b) + 10px); left: calc(var(--nb-l) - 7px); width: 4px; border-radius: 2px; background: repeating-linear-gradient(#F8F0FFaa 0 10px, transparent 10px 20px); }
+  .nb-curl { position: fixed; z-index: 27; pointer-events: none; }
+  /* how far through the story you are: a thin highlighter strip along the top edge of the page */
+  .nb-progress { position: fixed; z-index: 44; pointer-events: none; top: var(--nb-t); left: var(--nb-l); right: var(--nb-r); height: 4px; }
+  .nb-progress b { display: block; height: 100%; width: 100%; background: var(--marker); transform-origin: 0 50%; transform: scaleX(0); border-radius: 0 2px 2px 0; }
+  html.nb-solo [data-nb-off] { display: none !important; }
+  .nb-sheet { position: fixed; z-index: 26; overflow: hidden; pointer-events: none; }
+  .nb-sheet * { animation: none !important; transition: none !important; }
+  /* only the dog-ear itself is grabbable, so content near the corner stays clickable */
+  .nb-corner { position: fixed; z-index: 43; right: var(--nb-r); bottom: var(--nb-b); width: 34px; height: 34px; cursor: grab; touch-action: none; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .nb-corner:active { cursor: grabbing; }
+
+  .nb-tabs { position: fixed; z-index: 50; right: calc(var(--nb-t) - 4px); top: calc(var(--nb-t) + 18px); bottom: calc(var(--nb-b) + 18px); width: var(--nb-tab); display: flex; flex-direction: column; gap: 6px; }
+  .nb-tabs a {
+    flex: 1 1 0; min-height: 0; max-height: 110px; overflow: hidden; display: block;
+    background: var(--tab); color: #1B0F2E; text-decoration: none; border-radius: 0 8px 8px 0;
+    writing-mode: vertical-rl; font: 600 10.5px var(--f-mono); letter-spacing: .04em; padding: 10px 0;
+    transform: translateX(-12px); transition: transform .2s ease, filter .2s ease; box-shadow: 2px 2px 0 #0003;
+  }
+  .nb-tabs a span { display: block; transform: rotate(180deg); white-space: nowrap; }
+  .nb-tabs a:hover, .nb-tabs a:focus-visible { transform: translateX(-4px); }
+  .nb-tabs a[aria-current] { transform: translateX(0); filter: brightness(1.08); }
+  .nb-tabs a:focus-visible { outline: 2px solid #FFC928; outline-offset: 2px; }
+
+
+  /* paper-sound switch, sitting on the top edge of the cover board */
+  .nb-sound { position: fixed; z-index: 51; top: 0; right: calc(var(--nb-r) + 14px); height: var(--nb-t); padding: 0 8px; border: 0; background: none; cursor: pointer;
+    font: 600 10px/1 var(--f-mono); letter-spacing: .04em; color: #F8F0FFcc; display: flex; align-items: center; gap: 4px; }
+  .nb-sound:hover, .nb-sound:focus-visible { color: #FFC928; }
+  .nb-sound:focus-visible { outline: 2px solid #FFC928; outline-offset: -2px; }
+  .nb-sound[aria-pressed="false"] { color: #F8F0FF77; text-decoration: line-through; }
+  .nb-music { right: calc(var(--nb-r) + 104px); }
+  .nb-amb { right: calc(var(--nb-r) + 172px); }
+  .nb-amb[aria-pressed="false"] { text-decoration: none; color: #F8F0FFcc; }
+  .nb-amb[aria-pressed="true"] { color: #9FE3C8; }
+  .nb-music[aria-pressed="false"] { text-decoration: none; color: #F8F0FFcc; }
+  .nb-music[aria-pressed="true"] { color: #FFC928; }
+  .nb-music[aria-pressed="true"] span:first-child { display: inline-block; animation: nb-bob 1.6s ease-in-out infinite; }
+  @keyframes nb-bob { 50% { transform: translateY(-2px) rotate(-8deg); } }
+
+  /* phones: a thin notebook edge; the site's own bottom bar already navigates, so no tabs or corner */
+  @media (max-width: 760px) {
+    :root { --nb-t: 6px; --nb-tab: 0px; --nb-r: 6px; }
+    .nb-tabs, .nb-corner, .nb-stitch { display: none; }
+    .nb-sound { top: 12px; right: 12px; height: 24px; border-radius: 999px; background: #2B1652d9; color: #F8F0FF; }
+    .nb-music { right: 104px; }
+    .nb-amb { right: 196px; top: 12px; }
+    .nb-hole { box-shadow: 1px 1px 0 #E7DCF6, 2px 2px 0 #D9CBEE; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nb-music[aria-pressed="true"] span:first-child { animation: none; }
+  }
+</style>
+
+<script>
+  import { mountNotebook } from '../scripts/notebook';
+  import { paper } from '../scripts/paper-sound';
+  import { mountMusic } from '../scripts/music';
+  import { mountAmbience } from '../scripts/ambience';
+  import { sections } from '../data/site';
+
+  if (document.querySelector('[data-nb-tab]')) mountNotebook(sections.map((s) => s.id));
+
+  /* story progress strip */
+  const bar = document.getElementById('nb-progress');
+  if (bar) {
+    let q = false;
+    const set = () => { q = false; const max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`; };
+    addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(set); } }, { passive: true });
+    addEventListener('resize', set); set();
+  }
+
+  /* background music switch (off by default, remembered) */
+  const mus = document.getElementById('nb-music') as HTMLButtonElement | null;
+  if (mus) mountMusic(mus);
+
+  /* paper-sound switch (remembered) */
+  const snd = document.getElementById('nb-sound');
+  if (snd) {
+    const show = () => { snd.setAttribute('aria-pressed', String(!paper.muted)); snd.querySelector('.t')!.textContent = paper.muted ? 'sound off' : 'sound on'; };
+    snd.addEventListener('click', () => { paper.setMuted(!paper.muted); show(); });
+    show();
+  }
+
+  /* rain / café switch (off by default, not remembered: browsers need a click for sound anyway) */
+  const amb = document.getElementById('nb-amb') as HTMLButtonElement | null;
+  if (amb) mountAmbience(amb);
+</script>

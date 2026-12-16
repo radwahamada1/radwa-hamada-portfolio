@@ -1,0 +1,59 @@
+/* Design tokens: Radwa's notebook.
+   Paper is the default page; "night" turns it into a deep plum chalkboard.
+   Violet is a pen colour for text only on paper (6.1:1); on night it brightens to #D08CFF. */
+:root {
+  --paper: #F3ECFC;
+  --paper-2: #EDE3FA;
+  --ink: #1B0F2E;
+  --muted: #4B3A66;
+  --pen: #7928CA;
+  --marker: #FFC928;
+  --sticky: #FF75A8;
+  --print: #FFFFFF;          /* polaroid / pasted prints */
+  --grid: #1B0F2E12;
+  --margin-line: #FF75A877;
+  --rule: #1B0F2E26;
+  --hole: #1B0F2E22;
+  --marker-ink: #1B0F2E;     /* text sitting on the highlighter */
+
+  --f-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  --f-hand: "Kalam", "Segoe Print", cursive;
+  --f-math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
+
+  /* type scale (fluid) */
+  --t-xs: 0.75rem;
+  --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --t-xl: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  --t-2xl: clamp(2rem, 1.2rem + 3.2vw, 3.75rem);
+  --t-hero: clamp(3.5rem, 1rem + 11vw, 11rem);
+
+  /* space */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px; --s-9: 112px;
+
+  --rail: clamp(56px, 8vw, 128px);   /* notebook margin column */
+  --grid-size: 24px;
+  --radius: 14px;
+  /* timeline colour key (chapter 2) */
+  --road-award: #FFC928; --road-lead: #C45BFF; --road-work: #9FE3C8; --road-build: #FF75A8;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+
+  color-scheme: light;
+}
+
+:root[data-theme="night"] {
+  --paper: #160B26;
+  --paper-2: #21123A;
+  --ink: #F8F0FF;
+  --muted: #C9B8E6;
+  --pen: #D08CFF;
+  --print: #F8F0FF;
+  --grid: #F8F0FF10;
+  --margin-line: #FF75A855;
+  --rule: #F8F0FF26;
+  --hole: #00000066;
+  --marker-ink: #160B26;
+  color-scheme: dark;
+}

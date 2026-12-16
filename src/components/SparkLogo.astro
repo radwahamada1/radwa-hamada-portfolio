@@ -1,0 +1,17 @@
+---
+/** Approved logo 03 · Spark signature. Colours follow the theme tokens. */
+interface Props { size?: number; title?: string; class?: string }
+const { size = 32, title, class: cls } = Astro.props;
+---
+<svg
+  class:list={['spark-logo', cls]}
+  width={size} height={size} viewBox="0 0 100 100"
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+>
+  <path d="M24 78C27 64 30 52 31 41C33 48 33 54 34 58C38 46 46 38 57 38C63 38 66 41 67 45"
+    fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 84Q50 76 82 80" fill="none" stroke="var(--sticky)" stroke-width="4.5" stroke-linecap="round" />
+  <path transform="translate(76 24) scale(1.4)" d="M0-10Q0 0 10 0Q0 0 0 10Q0 0-10 0Q0 0 0-10Z" fill="var(--marker)" />
+</svg>

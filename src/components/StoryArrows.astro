@@ -1,0 +1,69 @@
+---
+/**
+ * Gallery effect · the story in arrows (approved for GDSC EELU).
+ * Prints in story order, joined by hand-drawn arrows like the path graph.
+ * When the note opens, prints drop in one by one and each arrow draws itself.
+ * Clicking a print opens it full size.
+ */
+import type { EventPhoto } from '../data/photos';
+interface Props { photos: EventPhoto[] }
+const { photos } = Astro.props;
+const tilts = [-3, 2, -2, 3];
+const arrows = [
+  { d: 'M2 18C20 6 40 6 58 14', head: 'M48 6l10 8-12 4' },
+  { d: 'M2 14C20 24 40 24 58 12', head: 'M47 6l11 6-10 8' },
+];
+---
+<ol class="story">
+  {photos.map((p, i) => (
+    <>
+      <li class="step" style={`--r:${tilts[i % tilts.length]}deg;--i:${i}`}>
+        <a class="print" href={p.src} target="_blank" rel="noopener" aria-label={`Open full size: ${p.caption ?? p.alt}`}>
+          <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+          {p.caption && <span class="cap hand">{p.caption}</span>}
+        </a>
+        {p.step && <p class="label mono">{String(i + 1).padStart(2, '0')} · {p.step}</p>}
+      </li>
+      {i < photos.length - 1 && (
+        <li class="arrow" aria-hidden="true" style={`--i:${i}`}>
+          <svg viewBox="0 0 64 30"><path d={arrows[i % 2]!.d} /><path class="head" d={arrows[i % 2]!.head} /></svg>
+        </li>
+      )}
+    </>
+  ))}
+</ol>
+
+<style>
+  .story { list-style: none; margin: 0; padding: var(--s-2) 0 0; display: flex; align-items: center; gap: var(--s-3); }
+  .step { flex: 1 1 0; min-width: 0; display: grid; gap: var(--s-2); justify-items: center; }
+  .print {
+    position: relative; display: block; width: 100%; background: var(--print); padding: 8px 8px 32px;
+    box-shadow: 0 14px 30px #1B0F2E33; transform: rotate(var(--r)); text-decoration: none;
+    transition: transform .3s var(--ease-out), box-shadow .3s ease; cursor: zoom-in;
+  }
+  .print:hover, .print:focus-visible { transform: rotate(0deg) scale(1.05); box-shadow: 0 22px 44px #1B0F2E45; z-index: 2; }
+  .print img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3.4; object-fit: cover; }
+  .cap { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 1.02rem; color: #7928CA; }
+  .label { font-size: 11.5px; letter-spacing: .06em; color: var(--pen); }
+  .arrow { flex: 0 0 64px; }
+  .arrow svg { display: block; width: 64px; height: auto; overflow: visible; }
+  .arrow path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* opening the note: prints drop in, then arrows draw */
+  :global(details[open]) .step { animation: story-drop .55s var(--ease-out) backwards; animation-delay: calc(var(--i) * .35s); }
+  :global(details[open]) .arrow path { stroke-dasharray: 70; animation: story-draw .5s ease backwards; animation-delay: calc(var(--i) * .35s + .3s); }
+  :global(details[open]) .arrow .head { animation-delay: calc(var(--i) * .35s + .65s); }
+  @keyframes story-drop { from { opacity: 0; transform: translateY(-24px); } }
+  @keyframes story-draw { from { stroke-dashoffset: 70; } to { stroke-dashoffset: 0; } }
+
+  @media (max-width: 760px) {
+    .story { flex-direction: column; align-items: stretch; }
+    .step { max-width: 360px; justify-self: center; margin: 0 auto; }
+    .arrow { flex-basis: auto; display: grid; place-items: center; }
+    .arrow svg { transform: rotate(90deg); width: 52px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .print { transition: none; }
+    :global(details[open]) .step, :global(details[open]) .arrow path { animation: none; }
+  }
+</style>

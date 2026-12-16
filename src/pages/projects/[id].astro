@@ -1,0 +1,123 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SparkLogo from '../../components/SparkLogo.astro';
+import NightToggle from '../../components/NightToggle.astro';
+import MathMoment from '../../components/MathMoment.astro';
+import { person } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((entry, i) => ({
+    params: { id: entry.id },
+    props: { entry, prev: projects[i - 1] ?? null, next: projects[i + 1] ?? null },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const num = String(d.order).padStart(2, '0');
+---
+<Base title={`${d.title} · ${person.first} ${person.last}`} description={d.tagline} showMap={false}>
+  <article class="project">
+    <header class="topbar">
+      <a class="brand" href="/#experiments"><SparkLogo size={30} /><span>← back to experiments</span></a>
+      <NightToggle />
+    </header>
+
+    <div class="head">
+      <p class="kicker">exp. {num} · {d.year}</p>
+      <h1>{d.title}</h1>
+      <p class="tagline">{d.tagline}</p>
+      <span class="stamp" aria-label={`Status: ${d.stamp}`}>{d.stamp}</span>
+    </div>
+
+    <div class="layout">
+      <div class="body">
+        <p class="brief"><span class="kicker">for an AI engineer</span>{d.brief}</p>
+        {d.math && <MathMoment kind={d.math} />}
+        <div class="prose"><Content /></div>
+        <section class="breakdown" aria-labelledby="bd">
+          <h2 id="bd">Complete breakdown</h2>
+          <dl>
+            {d.breakdown.map((g) => (
+              <div class="grp">
+                <dt>{g.group}</dt>
+                <dd><ul>{g.items.map((it) => <li>{it}</li>)}</ul></dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+      <aside class="meta" aria-label="Project details">
+        <section>
+          <h2 class="kicker">Key AI technologies</h2>
+          <ul class="chips">{d.ai.map((s) => <li>{s}</li>)}</ul>
+        </section>
+        <section>
+          <h2 class="kicker">Where it stands</h2>
+          <p>{d.status}</p>
+        </section>
+        {d.repo && (
+          <section><h2 class="kicker">Code</h2><a href={d.repo} rel="noopener" target="_blank">View on GitHub ↗</a>{d.demo && <> · <a href={d.demo} rel="noopener" target="_blank">Live demo ↗</a></>}</section>
+        )}
+        <p class="src mono">source: {d.source}</p>
+      </aside>
+    </div>
+
+    <nav class="pager" aria-label="More experiments">
+      {prev ? <a href={`/projects/${prev.id}/`}>← {prev.data.title}</a> : <span></span>}
+      {next ? <a href={`/projects/${next.id}/`}>{next.data.title} →</a> : <a href="/#road">my path →</a>}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .project { max-width: 1120px; padding-block: var(--s-5) var(--s-8); display: grid; gap: var(--s-7); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-mono); font-size: 13px; font-weight: 600; }
+  .head { position: relative; display: grid; gap: var(--s-3); padding-right: 140px; }
+  h1 { font-size: var(--t-hero); font-weight: 800; letter-spacing: -0.05em; line-height: .9; font-size: clamp(3rem, 1rem + 7vw, 7rem); }
+  .tagline { font-size: var(--t-lg); color: var(--muted); max-width: 46ch; }
+  .stamp {
+    position: absolute; right: 0; top: 10px;
+    font-family: var(--f-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--pen); border: 2px solid var(--pen); border-radius: 6px; padding: 6px 10px; transform: rotate(-8deg);
+  }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: var(--s-7); align-items: start; }
+  .body { display: grid; gap: var(--s-6); }
+  .prose { max-width: 66ch; }
+  .prose :global(h2) { font-size: var(--t-xl); font-weight: 800; margin: var(--s-6) 0 var(--s-3); }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(p), .prose :global(li) { color: var(--ink); }
+  .prose :global(ul) { padding-left: 1.2em; display: grid; gap: var(--s-2); }
+  .prose :global(li::marker) { color: var(--pen); }
+  .prose :global(strong) { font-weight: 700; }
+  .brief { display: grid; gap: var(--s-2); font-size: var(--t-lg); line-height: 1.55; max-width: 62ch; padding-left: var(--s-4); border-left: 3px solid var(--marker); }
+  .breakdown { display: grid; gap: var(--s-4); }
+  .breakdown h2 { font-size: var(--t-xl); font-weight: 800; }
+  .breakdown dl { margin: 0; border-top: 1.5px solid var(--ink); }
+  .grp { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--s-2) var(--s-5); padding: var(--s-4) 0; border-bottom: 1px dashed var(--rule); }
+  .grp dt { font-family: var(--f-mono); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--pen); padding-top: 3px; }
+  .grp dd { margin: 0; }
+  .grp ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .grp li { position: relative; padding-left: 18px; }
+  .grp li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--marker); }
+  @media (max-width: 560px) { .grp { grid-template-columns: 1fr; } }
+  .meta { position: sticky; top: var(--s-5); display: grid; gap: var(--s-5); padding: var(--s-5); border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--paper); }
+  .meta section { display: grid; gap: var(--s-2); }
+  .meta p { color: var(--muted); font-size: var(--t-sm); }
+  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { font-family: var(--f-mono); font-size: 12px; border: 1px solid var(--ink); border-radius: 6px; padding: 2px 8px; }
+  .src { font-size: 11px; color: var(--muted); }
+  .pager { display: flex; justify-content: space-between; gap: var(--s-4); border-top: 1.5px solid var(--ink); padding-top: var(--s-4); font-family: var(--f-mono); font-size: 13px; }
+  .pager a { text-decoration: none; }
+  .pager a:hover { text-decoration: underline; text-decoration-color: var(--marker); text-decoration-thickness: 3px; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .meta { position: static; }
+    .head { padding-right: 0; }
+    .stamp { position: static; justify-self: start; margin-top: var(--s-2); transform: rotate(-4deg); }
+  }
+</style>

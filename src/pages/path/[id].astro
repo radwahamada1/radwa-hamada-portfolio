@@ -1,0 +1,77 @@
+---
+/**
+ * One milestone of "my path", on its own page: the dots and arrows of the graph link here.
+ * Same words, figures, photos and links that used to open inside the timeline.
+ */
+import Base from '../../layouts/Base.astro';
+import SparkLogo from '../../components/SparkLogo.astro';
+import NightToggle from '../../components/NightToggle.astro';
+import Gallery from '../../components/Gallery.astro';
+import { fieldNotes, notePage } from '../../data/notes';
+import { pathNodes } from '../../data/path';
+import { eventGallery } from '../../data/photos';
+import { person } from '../../data/site';
+
+/* the order follows the graph, so "next" walks the path */
+const order = [...new Set(pathNodes.map((n) => n.href).filter((h) => h.startsWith('/path/')))];
+const notes = order.map((h) => fieldNotes.find((n) => notePage(n.id) === h)).filter((n) => !!n);
+for (const n of fieldNotes) if (!notes.includes(n)) notes.push(n);
+
+export async function getStaticPaths() {
+  return fieldNotes.map((n) => ({ params: { id: n.id } }));
+}
+const { id } = Astro.params;
+const i = notes.findIndex((n) => n.id === id);
+const n = notes[i]!;
+const prev = notes[i - 1], next = notes[i + 1];
+const kind = { work: 'work', volunteering: 'leading & volunteering', achievement: 'award' }[n.category];
+---
+<Base title={`${n.title} · ${person.first} ${person.last}`} description={n.body} showMap={false}>
+  <article class="note">
+    <header class="topbar">
+      <a class="brand" href="/#road"><SparkLogo size={30} /><span>← back to my path</span></a>
+      <NightToggle />
+    </header>
+
+    <div class="head">
+      <p class="kicker">{kind} · {n.when}</p>
+      {n.headline && <p class="headline"><span class="marker">{n.headline}</span></p>}
+      <h1>{n.title}</h1>
+      <p class="body">{n.body}</p>
+    </div>
+
+    {n.facts && <ul class="facts">{n.facts.map((f) => <li><b>{f.value}</b><span>{f.label}</span></li>)}</ul>}
+
+    {eventGallery[n.id] && (
+      <details open class="pics"><summary class="sr-only">Photos</summary><Gallery id={n.id} title={n.title} note={n.photoNote} /></details>
+    )}
+
+    {n.links && <ul class="refs">{n.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.label} <span aria-hidden="true">↗</span></a></li>)}</ul>}
+
+    <nav class="pager" aria-label="More of my path">
+      {prev ? <a href={notePage(prev.id)}>← {prev.title}</a> : <a href="/#road">← my path</a>}
+      {next ? <a href={notePage(next.id)}>{next.title} →</a> : <a href="/#experiments">what I build →</a>}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .note { max-width: 1120px; padding-block: var(--s-5) var(--s-8); display: grid; gap: var(--s-7); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-mono); font-size: 13px; font-weight: 600; }
+  .head { display: grid; gap: var(--s-3); max-width: 70ch; }
+  .headline { font-size: var(--t-xl); font-weight: 800; }
+  .marker { background: linear-gradient(transparent 55%, var(--marker) 55%); color: var(--ink); padding: 0 4px; }
+  h1 { font-weight: 800; letter-spacing: -0.04em; line-height: .95; font-size: clamp(2.4rem, 1rem + 4.5vw, 4.6rem); }
+  .body { font-size: var(--t-lg); line-height: 1.6; color: var(--ink); }
+  .facts { list-style: none; margin: 0; padding: var(--s-4) 0; display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-7); border-block: 1.5px solid var(--ink); }
+  .facts li { display: grid; gap: 2px; }
+  .facts b { font-size: clamp(1.8rem, 1rem + 2vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .facts span { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+  .pics { display: block; }
+  .pics > summary { list-style: none; }
+  .refs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3); font-family: var(--f-mono); font-size: 13px; }
+  .pager { display: flex; justify-content: space-between; gap: var(--s-4); border-top: 1.5px solid var(--ink); padding-top: var(--s-4); font-family: var(--f-mono); font-size: 13px; }
+  .pager a { text-decoration: none; }
+  .pager a:hover { text-decoration: underline; text-decoration-color: var(--marker); text-decoration-thickness: 3px; }
+</style>
