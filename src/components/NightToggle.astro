@@ -1,0 +1,41 @@
+---
+/** Night notebook toggle. Hidden entirely when settings.nightToggle is false. */
+import { settings } from '../data/site';
+---
+{settings.nightToggle && (
+  <button type="button" class="night-toggle" id="night-toggle" aria-pressed="false">
+    <span aria-hidden="true" class="icon">☾</span><span class="txt">Night notebook</span>
+  </button>
+)}
+
+<style>
+  .night-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--f-mono); font-size: 12px; font-weight: 500;
+    border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+    border-radius: 999px; padding: 6px 12px; cursor: pointer;
+    transition: background-color .25s ease, color .25s ease;
+  }
+  .night-toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .night-toggle[aria-pressed="true"] .icon::before { content: "☀"; }
+  .night-toggle[aria-pressed="true"] .icon { font-size: 0; }
+  .night-toggle[aria-pressed="true"] .icon::before { font-size: 12px; }
+  @media (max-width: 420px) { .txt { display: none; } }
+</style>
+
+<script>
+  const btn = document.getElementById('night-toggle');
+  if (btn) {
+    const root = document.documentElement;
+    const sync = () => btn.setAttribute('aria-pressed', String(root.dataset.theme === 'night'));
+    sync();
+    window.addEventListener('nb-theme', sync);
+    btn.addEventListener('click', () => {
+      const night = root.dataset.theme !== 'night';
+      if (night) root.dataset.theme = 'night';
+      else delete root.dataset.theme;
+      try { localStorage.setItem('notebook-theme', night ? 'night' : 'paper'); } catch { /* storage blocked */ }
+      sync();
+    });
+  }
+</script>

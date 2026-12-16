@@ -1,0 +1,49 @@
+---
+/**
+ * Gallery effect · developing prints (approved for ECPC 2024).
+ * Each time the note opens, the Polaroids drop in and develop from a pale blank to full colour,
+ * one after another. With reduced motion they simply appear.
+ */
+import type { EventPhoto } from '../data/photos';
+interface Props { photos: EventPhoto[]; note?: string | undefined }
+const { photos, note } = Astro.props;
+const tilts = [-3, 2.5, -1.5];
+---
+<div class="develop-wrap">
+  {photos.map((p, i) => {
+    const wide = (p.width ?? 3) > (p.height ?? 4);
+    return (
+      <figure class:list={['develop', { wide }]} style={`--tilt:${tilts[i % tilts.length]}deg;--i:${i}`}>
+        <span class:list={['tape', i % 2 ? 'ivory' : 'pink']} aria-hidden="true"></span>
+        <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+        {p.caption && <figcaption class="hand">{p.caption}</figcaption>}
+      </figure>
+    );
+  })}
+  {note && <p class="note hand">{note}</p>}
+</div>
+
+<style>
+  .develop-wrap { display: flex; align-items: center; gap: var(--s-6); flex-wrap: wrap; padding: var(--s-2) 0 var(--s-3) 4px; }
+  .develop {
+    position: relative; margin: 0; width: min(250px, 70vw); background: var(--print);
+    padding: 10px 10px 40px; transform: rotate(var(--tilt)); box-shadow: 0 16px 34px #1B0F2E30;
+  }
+  .develop.wide { width: min(400px, 82vw); }
+  .develop img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+  .develop.wide img { aspect-ratio: 4 / 3; }
+  .develop figcaption { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; font-size: 1.1rem; color: #7928CA; }
+  .tape { position: absolute; left: 50%; top: -12px; width: 86px; height: 24px; transform: translateX(-50%) rotate(-6deg); z-index: 1; }
+  .tape.pink { background: #FF75A8BB; }
+  .tape.ivory { background: #F8F0FFD0; box-shadow: 0 0 0 1px #1B0F2E14; }
+  .note { font-size: 1.2rem; max-width: 24ch; transform: rotate(-2deg); }
+
+  :global(details[open]) .develop { animation: develop-drop .55s var(--ease-out) backwards; animation-delay: calc(var(--i) * .25s); }
+  :global(details[open]) .develop img { animation: develop 2.6s ease backwards; animation-delay: calc(.3s + var(--i) * .6s); }
+  @keyframes develop-drop { from { opacity: 0; transform: translateY(-26px) rotate(5deg); } }
+  @keyframes develop { from { filter: brightness(2.3) saturate(0) blur(4px); opacity: .3; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(details[open]) .develop, :global(details[open]) .develop img { animation: none; }
+  }
+</style>

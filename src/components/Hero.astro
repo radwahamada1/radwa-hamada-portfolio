@@ -1,0 +1,151 @@
+---
+/**
+ * §1 · Hero: composition 1 "Name in ink" (approved) + portrait polaroid P1 (approved).
+ * "Radwa" is drawn by the Living Canvas; the real <h1> text stays in the DOM for
+ * screen readers and search, and shows as plain type if the canvas can't run.
+ */
+import SparkLogo from './SparkLogo.astro';
+import NightToggle from './NightToggle.astro';
+import Bridge from './Bridge.astro';
+import { person, settings, heroFacts, brief } from '../data/site';
+import { notePage } from '../data/notes';
+---
+<section id="index" class="hero" data-ink-host aria-labelledby="hero-name">
+  <header class="topbar">
+    <a class="brand" href="#index"><SparkLogo size={34} /><span>radwa.notebook</span></a>
+    <div class="top-actions">
+      {settings.resumePdf && (
+        <a class="cv" href={settings.resumePdf} download title="Download my CV (PDF)" aria-label="Download CV (PDF)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5"/><path d="M12 10.5v6.5M9 14.5l3 3 3-3"/></svg>
+          <span>CV</span>
+        </a>
+      )}
+      <NightToggle />
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="name-col">
+      <div class="ink-area" id="ink-area">
+        <canvas id="ink-canvas" aria-hidden="true"></canvas>
+        <h1 id="hero-name" class="name">
+          <span class="first">{person.first}</span>
+          <span class="last">{person.last}<span class="dot">.</span></span>
+        </h1>
+      </div>
+      <p class="role">{person.role}, {person.city.split(',')[0]}</p>
+    </div>
+
+    <aside class="side" aria-label="About me in one glance">
+      <figure class="polaroid">
+        <span class="tape" aria-hidden="true"></span>
+        {settings.portrait ? (
+          <img src={settings.portrait} alt={`${person.first} ${person.last} smiling beside a “Congrats Grad” owl balloon`} width="640" height="800" loading="eager" decoding="async" />
+        ) : (
+          <div class="ph" role="img" aria-label="Portrait coming soon">
+            <svg viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="32" r="17" /><path d="M14 90C16 64 32 54 50 54S84 64 86 90Z" /></svg>
+            <span class="mono">photo coming</span>
+          </div>
+        )}
+        <figcaption class="hand">{settings.portraitCaption}</figcaption>
+      </figure>
+      <p class="note hand">
+        <span class="fine-pointer">move through my name,<br />it relearns its shape</span>
+        <span class="coarse-pointer">touch my name,<br />it relearns its shape</span>
+        <svg class="arrow" viewBox="0 0 120 70" aria-hidden="true"><path d="M112 8C92 30 62 44 18 52" /><path d="M32 40L16 53l18 7" /></svg>
+      </p>
+      <p class="sticky hand">{brief} ✶</p>
+    </aside>
+  </div>
+
+  <ul class="facts" aria-label="Highlights">
+    {heroFacts.map((f) => <li><a href={notePage(f.note)}><b>{f.value}</b><span>{f.label}</span></a></li>)}
+  </ul>
+  <Bridge to="road" text="here’s how I got here" />
+  <span class="page-no hand" aria-hidden="true">p. 01</span>
+</section>
+
+<style>
+  .hero {
+    position: relative; min-height: min(100svh, 980px);
+    display: grid; grid-template-rows: auto 1fr auto auto; gap: var(--s-5);
+    padding-block: var(--s-5) var(--s-7);
+  }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); }
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .cv { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px 0 9px; border: 1.5px solid var(--ink); border-radius: 999px; text-decoration: none; font: 600 12px var(--f-mono); color: var(--ink); background: var(--paper); transition: background-color .2s ease, transform .15s ease; }
+  .cv svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .cv:hover, .cv:focus-visible { background: var(--marker); color: var(--marker-ink); transform: translateY(-1px); }
+  .cv:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-mono); font-size: 13px; font-weight: 600; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(220px, 1fr); gap: var(--s-6) clamp(24px, 4vw, 64px); align-items: center; }
+
+  .ink-area { position: relative; aspect-ratio: 3.05 / 1; width: 100%; touch-action: pan-y; }
+  #ink-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .name { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+  .first { font-size: var(--t-hero); font-weight: 800; letter-spacing: -0.05em; line-height: .82; }
+  .ink-on .first { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .last { position: absolute; left: 0; bottom: -0.15em; transform: translateY(100%); font-size: var(--t-2xl); font-weight: 800; letter-spacing: -0.04em; }
+  .dot { color: var(--sticky); }
+  .role { margin-top: calc(var(--t-2xl) * 1.25); font-size: var(--t-lg); font-weight: 300; letter-spacing: -0.01em; color: var(--muted); }
+
+  .side { position: relative; display: grid; justify-items: center; gap: var(--s-5); }
+  .polaroid {
+    position: relative; margin: 0; width: min(100%, 300px);
+    background: var(--print); padding: 14px 14px 52px; transform: rotate(3.5deg);
+    box-shadow: 0 18px 40px #1B0F2E2E;
+  }
+  .polaroid img, .ph { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  .ph { position: relative; background: linear-gradient(160deg, #D9C8F2, #9F80CF); overflow: hidden; }
+  .ph svg { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 78%; fill: #1B0F2E; opacity: .28; }
+  .ph span { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-size: 11px; color: #1B0F2Eaa; }
+  .polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 1.35rem; color: #7928CA; }
+  .tape { position: absolute; left: 50%; top: -14px; width: 110px; height: 30px; background: #FF75A8BB; transform: translateX(-50%) rotate(-6deg); }
+
+  .note { position: absolute; left: -12%; top: 4%; transform: translateX(-100%) rotate(-3deg); font-size: 1.2rem; text-align: right; pointer-events: none; }
+  .note .arrow { display: block; width: 90px; margin: 4px 0 0 auto; transform: scaleX(-1) rotate(-18deg); fill: none; stroke: var(--pen); stroke-width: 3; stroke-linecap: round; }
+  .coarse-pointer { display: none; }
+  @media (pointer: coarse) { .fine-pointer { display: none; } .coarse-pointer { display: inline; } }
+
+  .sticky {
+    justify-self: end; background: var(--sticky); color: #1B0F2E; font-size: 1.1rem;
+    padding: 14px 18px; transform: rotate(-3deg); box-shadow: 0 10px 24px #1B0F2E30; margin-right: -4px;
+    max-width: 270px; line-height: 1.25;
+  }
+
+  .facts { list-style: none; margin: 0; padding: var(--s-4) 0 0; display: flex; flex-wrap: wrap; gap: var(--s-4) clamp(24px, 4vw, 56px); border-top: 1.5px solid var(--ink); }
+  .facts a { display: grid; font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-decoration: none; border-radius: 6px; padding: 2px 6px; margin: -2px -6px; transition: background-color .2s ease; }
+  .facts a:hover, .facts a:focus-visible { background: color-mix(in srgb, var(--marker) 40%, transparent); }
+  .facts b { font-family: var(--f-display); font-size: var(--t-xl); color: var(--ink); letter-spacing: -0.03em; line-height: 1.1; }
+  .page-no { position: absolute; right: 0; bottom: var(--s-4); font-size: 1rem; }
+
+  @media (max-width: 1100px) {
+    .note { display: none; }
+  }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    .side { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; }
+    .polaroid { width: min(100%, 230px); }
+    .sticky { justify-self: center; }
+  }
+  /* phones: the music / sound pills are fixed at the top, so the row starts below them */
+  @media (max-width: 760px) { .topbar { margin-top: 26px; } }
+  @media (max-width: 480px) {
+    .side { grid-template-columns: 1fr; justify-items: center; }
+    .sticky { justify-self: end; }
+  }
+</style>
+
+<script>
+  import { mountInkName } from '../scripts/inkName';
+  import { physics, person } from '../data/site';
+
+  const canvas = document.getElementById('ink-canvas') as HTMLCanvasElement | null;
+  const area = document.getElementById('ink-area');
+  if (canvas && area) {
+    const family = getComputedStyle(document.documentElement).getPropertyValue('--f-display').trim();
+    const ready = document.fonts?.load ? document.fonts.load(`800 100px ${family}`).catch(() => undefined) : Promise.resolve();
+    ready.then(() => mountInkName(canvas, area, person.first, physics));
+  }
+</script>

@@ -1,0 +1,66 @@
+---
+/**
+ * §4 · skills (approved round 7, option B · crossing tapes).
+ * Two strips of tape cross the page and slide opposite ways: AI & ML on the yellow tape,
+ * engineering & tools on the dark one. Hovering pauses them. Screen readers get the plain grouped
+ * list instead; with reduced motion the tapes stand still and that list is shown too.
+ */
+import { skillGroups } from '../data/skills';
+const tapes = [skillGroups.slice(0, 3), skillGroups.slice(3)];
+---
+<div class="skills">
+  <div class="stage" aria-hidden="true">
+    {tapes.map((groups, t) => (
+      <div class={`tape t${t + 1}`}>
+        <div class="track">
+          {[0, 1].map(() => (
+            <div class="run">
+              {groups.map((g) => (
+                <>
+                  <span class="grp">{g.title}</span>
+                  {g.skills.map((s) => <span class="it">{s.name}<i>✶</i></span>)}
+                </>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="plain">
+    {skillGroups.map((g) => (
+      <p><b>{g.title}:</b> {g.skills.map((s) => s.name).join(' · ')}</p>
+    ))}
+  </div>
+</div>
+
+<style>
+  .skills { display: grid; gap: var(--s-4); }
+  .stage { position: relative; height: 230px; overflow: hidden; }
+  .tape { position: absolute; left: -4%; right: -4%; padding: 11px 0; border-block: 1.5px solid var(--ink); overflow: hidden; }
+  .tape:hover .track { animation-play-state: paused; }
+  .t1 { top: 30px; background: var(--marker); color: var(--marker-ink); transform: rotate(-3deg); }
+  .t2 { top: 142px; background: var(--ink); color: var(--paper); transform: rotate(2.5deg); }
+  .track { display: flex; width: max-content; animation: run 80s linear infinite; }
+  .t2 .track { animation-duration: 90s; animation-direction: reverse; }
+  .run { display: flex; align-items: center; }
+  @keyframes run { to { transform: translateX(-50%); } }
+  .it { font-weight: 800; font-size: 1.35rem; letter-spacing: -.02em; white-space: nowrap; padding-right: 24px; }
+  .it i { font-style: normal; margin-left: 24px; opacity: .6; }
+  .grp {
+    font-family: var(--f-mono); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap;
+    background: #FF75A8; color: #1B0F2E; border: 1.5px solid #1B0F2E; border-radius: 4px; padding: 3px 8px; margin-right: 24px;
+  }
+  /* the plain list: for screen readers, and shown to visitors who prefer no motion */
+  .plain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .plain p { font-size: var(--t-sm); line-height: 1.6; }
+  @media (max-width: 640px) {
+    .stage { height: 170px; }
+    .t1 { top: 24px; } .t2 { top: 104px; }
+    .it { font-size: 1.1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; }
+    .plain { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; display: grid; gap: 4px; }
+  }
+</style>

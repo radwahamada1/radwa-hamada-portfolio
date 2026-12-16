@@ -1,0 +1,17 @@
+---
+/** Renders an event's approved gallery effect. One place, so every section shows photos the same way. */
+import ScatterGallery from './ScatterGallery.astro';
+import FlipGallery from './FlipGallery.astro';
+import DevelopPrint from './DevelopPrint.astro';
+import CaseFile from './CaseFile.astro';
+import StoryArrows from './StoryArrows.astro';
+import { eventGallery } from '../data/photos';
+interface Props { id: string; title: string; note?: string | undefined }
+const { id, title, note } = Astro.props;
+const g = eventGallery[id];
+---
+{g?.effect === 'scatter' && <ScatterGallery id={id} photos={g.photos} title={title} />}
+{g?.effect === 'flip' && <FlipGallery id={id} photos={g.photos} title={title} />}
+{g?.effect === 'story' && <StoryArrows photos={g.photos} />}
+{g?.effect === 'develop' && <DevelopPrint photos={g.photos} note={note} />}
+{g?.effect === 'casefile' && <CaseFile id={id} photos={g.photos} />}

@@ -1,0 +1,80 @@
+---
+/**
+ * Gallery effect · 3D flip card (approved for Huawei ICT).
+ * One print with a photo on each side; click, Enter or Space turns it over.
+ * With reduced motion the sides cross-fade instead of rotating.
+ */
+import type { EventPhoto } from '../data/photos';
+interface Props { id: string; photos: EventPhoto[]; title: string }
+const { id, photos, title } = Astro.props;
+const [front, back] = photos;
+---
+{front && back && (
+  <div class="flip-wrap" data-flip={id}>
+    <button type="button" class="flip" aria-pressed="false" aria-label={`${title}: turn the photo over`}>
+      <span class="inner">
+        <span class="side front">
+          <span class="tape pink" aria-hidden="true"></span>
+          <img src={front.src} alt={front.alt} width={front.width} height={front.height} loading="lazy" decoding="async" />
+          <span class="cap hand">{front.caption}</span>
+        </span>
+        <span class="side back">
+          <span class="tape ivory" aria-hidden="true"></span>
+          <img src={back.src} alt={back.alt} width={back.width} height={back.height} loading="lazy" decoding="async" />
+          <span class="cap hand">{back.caption}</span>
+        </span>
+      </span>
+    </button>
+    <p class="flip-hint hand" aria-hidden="true"><span class="arc">↻</span> <span class="t">click to turn it over</span></p>
+  </div>
+)}
+
+<style>
+  .flip-wrap { display: flex; align-items: center; gap: var(--s-6); flex-wrap: wrap; padding-top: var(--s-3); }
+  .flip {
+    position: relative; width: min(310px, 78vw); aspect-ratio: 3 / 4.4; padding: 0; border: 0; background: none;
+    perspective: 1400px; cursor: pointer; transform: rotate(-2.5deg); transition: transform .3s var(--ease-out);
+  }
+  .flip:hover { transform: rotate(0deg) translateY(-3px); }
+  .inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .85s cubic-bezier(.3, .7, .2, 1); }
+  .flip[aria-pressed="true"] .inner { transform: rotateY(180deg); }
+  .side {
+    position: absolute; inset: 0; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: var(--print); padding: 11px 11px 46px; box-shadow: 0 18px 38px #1B0F2E33;
+  }
+  .back { transform: rotateY(180deg); }
+  .side img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cap { position: absolute; left: 0; right: 0; bottom: 11px; text-align: center; font-size: 1.15rem; color: #7928CA; }
+  .tape { position: absolute; left: 50%; top: -13px; width: 96px; height: 27px; transform: translateX(-50%) rotate(-6deg); z-index: 1; }
+  .tape.pink { background: #FF75A8BB; }
+  .tape.ivory { background: #F8F0FFD0; box-shadow: 0 0 0 1px #1B0F2E14; }
+  .flip-hint { display: inline-flex; align-items: center; gap: 8px; font-size: 1.2rem; transform: rotate(-3deg); }
+  .arc { display: inline-block; font-size: 1.6rem; transition: transform .6s var(--ease-out); }
+  .flip-wrap:has(.flip:hover) .arc { transform: rotate(180deg); }
+
+  /* when the note opens, the card lands like a dropped print */
+  :global(details[open]) .flip { animation: flip-drop .6s var(--ease-out) backwards; }
+  @keyframes flip-drop { from { opacity: 0; transform: translateY(-34px) rotate(6deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flip, .inner, .arc { transition: none; }
+    :global(details[open]) .flip { animation: none; }
+    .inner { transform: none !important; }
+    .side { backface-visibility: visible; transition: opacity .3s ease; }
+    .back { transform: none; opacity: 0; }
+    .flip[aria-pressed="true"] .back { opacity: 1; }
+    .flip[aria-pressed="true"] .front { opacity: 0; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-flip]').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('.flip');
+    const hint = root.querySelector<HTMLElement>('.flip-hint .t');
+    btn?.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(on));
+      if (hint) hint.textContent = on ? 'click to turn it back' : 'click to turn it over';
+    });
+  });
+</script>

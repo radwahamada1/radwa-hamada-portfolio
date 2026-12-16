@@ -1,0 +1,101 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '@fontsource/kalam/400.css';
+import '@fontsource/kalam/700.css';
+import '@fontsource/stix-two-text/400.css';
+import '@fontsource/stix-two-text/400-italic.css';
+import '../styles/global.css';
+import MarginMap from '../components/MarginMap.astro';
+import Loader from '../components/Loader.astro';
+import NotebookFrame from '../components/NotebookFrame.astro';
+import Terminal from '../components/Terminal.astro';
+import QuptanGreeting from '../components/QuptanGreeting.astro';
+import DeskIntro from '../components/DeskIntro.astro';
+import { person } from '../data/site';
+
+interface Props { title?: string; description?: string; showMap?: boolean; intro?: boolean }
+const {
+  title = `${person.first} ${person.last} · ${person.role}`,
+  description = `${person.first} ${person.last} is a ${person.role} in ${person.city}, building AI products and the communities around them.`,
+  showMap = true,
+  intro = false,
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-intro={intro ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F3ECFC" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement, pref = null;
+        try { pref = localStorage.getItem('notebook-theme'); } catch (e) {}
+        if (pref === 'night') d.dataset.theme = 'night';
+        if (!d.hasAttribute('data-intro')) return;
+        /* the opening desk: once per visit, home page, no #link, no reduced motion; decided before first paint */
+        var seen = false;
+        try { seen = sessionStorage.getItem('nb-cover') === '1'; sessionStorage.setItem('nb-cover', '1'); } catch (e) {}
+        if (seen || location.hash) return;
+        d.dataset.fresh = '1';
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        d.classList.add('intro');
+        /* night in Cairo and no saved choice: the desk lamp is already on (not remembered) */
+        if (!pref) try {
+          var h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hourCycle: 'h23' }).format(new Date())) % 24;
+          if (h < 6 || h >= 19) d.dataset.theme = 'night';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="rail" aria-hidden="true"></div>
+    {showMap && <MarginMap />}
+    <main id="main" class="page">
+      <slot />
+    </main>
+    <Loader />
+    <NotebookFrame tabs={showMap} />
+    <Terminal />
+    <QuptanGreeting />
+    {intro && <DeskIntro />}
+    <script>
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (!reduce && items.length && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('reveal-on');
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        }, { threshold: 0.2 });
+        items.forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .rail {
+    position: fixed; z-index: 0; left: var(--nb-l, 0px); top: var(--nb-t, 0px); bottom: var(--nb-b, 0px); width: var(--rail);
+    border-right: 2px solid var(--margin-line);
+    background-image: radial-gradient(circle at calc(var(--rail) * .32) 50%, var(--hole) 0 7px, transparent 8px);
+    background-size: 100% 170px; background-repeat: repeat-y; background-position: 0 40px;
+  }
+  .page {
+    position: relative; z-index: 1;
+    max-width: 1640px;
+    padding-left: calc(var(--rail) + max(16px, 3vw));
+    padding-right: max(16px, env(safe-area-inset-right, 0px), 3vw);
+  }
+  @media (max-width: 760px) {
+    .rail { width: 30px; background-image: none; }
+    .page { padding-left: max(42px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: 72px; }
+  }
+</style>

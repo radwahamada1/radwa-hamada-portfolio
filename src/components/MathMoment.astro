@@ -1,0 +1,38 @@
+---
+/** Math moments 3 and 4: CogniAdvisor's prerequisite constraint and the fraud model's F1, from real values. */
+interface Props { kind: 'constraint' | 'f1' }
+const { kind } = Astro.props;
+const P = 0.81, Rc = 0.8;
+const f1 = (2 * P * Rc) / (P + Rc);
+---
+<figure class="math-moment">
+  {kind === 'constraint' ? (
+    <>
+      <p class="formula math" aria-label="For every pair of courses a and b in the prerequisite set, the semester of a is earlier than the semester of b">
+        ∀ (<i>a</i>, <i>b</i>) ∈ Prereq : sem(<i>a</i>) &lt; sem(<i>b</i>)
+      </p>
+      <figcaption><span class="mono">CSP + topological sort</span><span class="hand">a course always comes after its prerequisites</span></figcaption>
+    </>
+  ) : (
+    <>
+      <p class="formula math" aria-label={`F1 equals 2 P R over P plus R, equals 2 times 0.81 times 0.80 over 0.81 plus 0.80, approximately ${f1.toFixed(2)}`}>
+        <i>F</i><sub>1</sub> = <span class="frac"><span>2<i>PR</i></span><span><i>P</i> + <i>R</i></span></span>
+        = <span class="frac"><span>2 · {P.toFixed(2)} · {Rc.toFixed(2)}</span><span>{P.toFixed(2)} + {Rc.toFixed(2)}</span></span>
+        ≈ <span class="marker">{f1.toFixed(2)}</span>
+      </p>
+      <figcaption><span class="mono">P = {P.toFixed(2)} · R = {Rc.toFixed(2)}</span><span class="hand">worked out from my real results</span></figcaption>
+    </>
+  )}
+</figure>
+
+<style>
+  .math-moment { margin: 0; padding: var(--s-5) var(--s-5) var(--s-4); border: 1.5px dashed var(--pen); border-radius: var(--radius); background: color-mix(in srgb, var(--paper-2) 60%, transparent); display: grid; gap: var(--s-3); }
+  .formula { font-size: clamp(1.35rem, 1rem + 1.6vw, 2.1rem); line-height: 1.3; overflow-x: auto; color: var(--ink); }
+  .formula sub { font-size: .6em; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .78em; line-height: 1.15; margin: 0 .15em; }
+  .frac span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 .25em .08em; }
+  .frac span:last-child { padding: .08em .25em 0; }
+  figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+  figcaption .mono { font-size: 12px; color: var(--pen); }
+  figcaption .hand { font-size: 1.05rem; }
+</style>

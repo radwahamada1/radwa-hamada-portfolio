@@ -1,0 +1,117 @@
+---
+/**
+ * Gallery effect B · scattered prints (approved for GDSC Global Graduation).
+ * Prints are taped across a notebook board; hover or focus lifts one, click opens it large.
+ * In the large view, arrow keys move between prints and Esc closes.
+ */
+import type { EventPhoto } from '../data/photos';
+interface Props { id: string; photos: EventPhoto[]; title: string }
+const { id, photos, title } = Astro.props;
+const tapes = ['pink', 'ivory'];
+---
+<div class="scatter" data-scatter={id}>
+  <ul class="board" aria-label={`Photos: ${title}`}>
+    {photos.map((p, i) => (
+      <li style={`--x:${p.x ?? 0}%;--y:${p.y ?? 0}%;--w:${p.w ?? 30}%;--r:${p.r ?? 0}deg;--i:${i}`}>
+        <button type="button" class="print" data-index={i} aria-label={`Open photo: ${p.caption ?? p.alt}`}>
+          <span class:list={['tape', tapes[i % 2]]} aria-hidden="true"></span>
+          <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+          {p.caption && <span class="cap hand">{p.caption}</span>}
+        </button>
+      </li>
+    ))}
+  </ul>
+  <p class="hint hand" aria-hidden="true">hover to lift a print, click to look closer</p>
+
+  <dialog class="lightbox" aria-label={`${title} photos`}>
+    <figure>
+      <img alt="" />
+      <figcaption class="hand"></figcaption>
+    </figure>
+    <div class="lb-ui">
+      <button type="button" class="lb-prev" aria-label="Previous photo">←</button>
+      <span class="lb-count mono"></span>
+      <button type="button" class="lb-next" aria-label="Next photo">→</button>
+      <button type="button" class="lb-close" aria-label="Close">close ✕</button>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .scatter { position: relative; }
+  .board {
+    list-style: none; margin: 0; padding: 0; position: relative;
+    aspect-ratio: 16 / 9.2; width: 100%; container-type: inline-size;
+  }
+  .board li { position: absolute; left: var(--x); top: var(--y); width: var(--w); }
+  .print {
+    position: relative; display: block; width: 100%; padding: 1.1cqw 1.1cqw 4cqw; border: 0; margin: 0;
+    background: var(--print); cursor: zoom-in; transform: rotate(var(--r));
+    box-shadow: 0 1.4cqw 3cqw #1B0F2E30;
+    transition: transform .35s var(--ease-out), box-shadow .35s ease;
+  }
+  .print:hover, .print:focus-visible { transform: rotate(0deg) scale(1.06); z-index: 5; box-shadow: 0 2.6cqw 5cqw #1B0F2E45; }
+  .board li:has(.print:hover), .board li:has(.print:focus-visible) { z-index: 5; }
+  .print img { display: block; width: 100%; height: auto; }
+  .cap { position: absolute; left: 0; right: 0; bottom: .7cqw; text-align: center; font-size: max(13px, 1.7cqw); color: #7928CA; }
+  .tape { position: absolute; left: 50%; top: -1.2cqw; width: 9cqw; height: 2.6cqw; transform: translateX(-50%) rotate(-6deg); }
+  .tape.pink { background: #FF75A8BB; }
+  .tape.ivory { background: #F8F0FFD0; box-shadow: 0 0 0 1px #1B0F2E14; }
+  .hint { margin-top: var(--s-3); font-size: 1.05rem; }
+
+  /* when the note is opened, prints drop in one after another */
+  :global(details[open]) .print { animation: print-drop .6s var(--ease-out) backwards; animation-delay: calc(var(--i) * .09s); }
+  @keyframes print-drop { from { opacity: 0; transform: translateY(-34px) rotate(calc(var(--r) * -2)); } }
+
+  .lightbox { border: 0; padding: 0; background: transparent; max-width: min(1100px, 94vw); max-height: 94vh; overflow: visible; }
+  .lightbox::backdrop { background: #160B26E8; }
+  .lightbox figure { margin: 0; background: #fff; padding: 12px 12px 46px; position: relative; transform: rotate(-1deg); box-shadow: 0 30px 60px #0008; }
+  .lightbox img { display: block; max-width: 100%; max-height: calc(94vh - 130px); width: auto; height: auto; margin: 0 auto; }
+  .lightbox figcaption { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 1.3rem; color: #7928CA; }
+  .lightbox[open] figure { animation: lb-pop .35s var(--ease-out); }
+  @keyframes lb-pop { from { transform: scale(.88) rotate(-5deg); opacity: 0; } }
+  .lb-ui { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 18px; color: #F8F0FF; }
+  .lb-ui button { font: 600 14px var(--f-mono); color: #F8F0FF; background: transparent; border: 1.5px solid #F8F0FF; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .lb-ui button:hover, .lb-ui button:focus-visible { background: #FFC928; color: #160B26; border-color: #FFC928; }
+  .lb-count { font-size: 13px; min-width: 3.5em; text-align: center; }
+
+  @media (max-width: 760px) {
+    .board { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 16px; container-type: normal; }
+    .board li { position: relative; left: auto; top: auto; width: auto; }
+    .board li:nth-child(odd) { margin-top: 12px; }
+    .print { padding: 7px 7px 28px; box-shadow: 0 10px 22px #1B0F2E30; }
+    .cap { bottom: 5px; font-size: 13px; }
+    .tape { top: -9px; width: 54px; height: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .print, :global(details[open]) .print, .lightbox[open] figure { transition: none; animation: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-scatter]').forEach((root) => {
+    const prints = Array.from(root.querySelectorAll<HTMLButtonElement>('.print'));
+    const dlg = root.querySelector('dialog') as HTMLDialogElement;
+    const img = dlg.querySelector('img') as HTMLImageElement;
+    const cap = dlg.querySelector('figcaption') as HTMLElement;
+    const count = dlg.querySelector('.lb-count') as HTMLElement;
+    let at = 0, opener: HTMLElement | null = null;
+    const show = (i: number) => {
+      at = (i + prints.length) % prints.length;
+      const src = prints[at]!.querySelector('img')!;
+      img.src = src.currentSrc || src.src; img.alt = src.alt;
+      cap.textContent = prints[at]!.querySelector('.cap')?.textContent ?? '';
+      count.textContent = `${at + 1} / ${prints.length}`;
+    };
+    prints.forEach((p, i) => p.addEventListener('click', () => { opener = p; show(i); dlg.showModal(); }));
+    dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(at - 1));
+    dlg.querySelector('.lb-next')!.addEventListener('click', () => show(at + 1));
+    dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { show(at + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { show(at - 1); e.preventDefault(); }
+    });
+    dlg.addEventListener('close', () => opener?.focus());
+  });
+</script>

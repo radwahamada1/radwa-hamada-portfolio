@@ -1,0 +1,179 @@
+---
+/**
+ * Graph A in the sketch style Radwa drew: filled dots, labels beside them,
+ * loose curved arrows with open heads, a pink hub where several arrows land.
+ * Arrows draw themselves when the graph scrolls into view.
+ * Every dot and every arrow is a link: a dot opens its own details page, an arrow opens the page of the milestone it points to.
+ */
+import { pathNodes, pathEdges, type PathNode } from '../data/path';
+import { eventPhotos } from '../data/photos';
+
+const byId = new Map(pathNodes.map((n) => [n.id, n]));
+const R = { source: 15, step: 16, hub: 24 } as const;
+
+function edgePath(a: PathNode, b: PathNode, bend: number) {
+  const ra = R[a.kind] + 6, rb = R[b.kind] + 9;
+  const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+  const ux = dx / len, uy = dy / len;
+  const sx = a.x + ux * ra, sy = a.y + uy * ra;
+  const ex = b.x - ux * rb, ey = b.y - uy * rb;
+  const mx = (sx + ex) / 2 - uy * len * bend, my = (sy + ey) / 2 + ux * len * bend;
+  return { d: `M${sx.toFixed(1)} ${sy.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`, len };
+}
+const edges = pathEdges.flatMap(([f, t, bend]) => {
+  const a = byId.get(f), b = byId.get(t);
+  return a && b ? [{ id: `${f}-${t}`, href: b.href, label: `${a.label}, then ${b.label}: open details`, ...edgePath(a, b, bend) }] : [];
+});
+
+function labelPos(n: PathNode) {
+  const r = R[n.kind] + 10;
+  switch (n.labelSide) {
+    case 'left': return { x: n.x - r, y: n.y + 4, anchor: 'end' };
+    case 'right': return { x: n.x + r, y: n.y + 4, anchor: 'start' };
+    case 'below': return { x: n.x, y: n.y + r + 14, anchor: 'middle' };
+    default: return { x: n.x, y: n.y - r - 20, anchor: 'middle' };
+  }
+}
+---
+<figure class="path-graph">
+  <div class="scroll">
+    <svg viewBox="0 0 900 490" role="group" aria-labelledby="path-cap">
+      <defs>
+        <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" />
+          <feDisplacementMap in="SourceGraphic" scale="2.6" />
+        </filter>
+        <marker id="pg-head-on" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+          <path d="M1 1.5L10.5 6L1.5 10.5" fill="none" stroke="var(--pen)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </marker>
+        <marker id="pg-head" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+          <path d="M1 1.5L10.5 6L1.5 10.5" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </marker>
+      </defs>
+
+      <g class="edges">
+        {edges.map((e) => (
+          <a class="edge" href={e.href} aria-label={e.label} data-nb-go={e.href.startsWith('#') ? '' : undefined}>
+            <title>{e.label}</title>
+            <path class="hit" d={e.d} />
+            <path class="line" d={e.d} style={`--len:${Math.ceil(e.len * 1.2)}`} marker-end="url(#pg-head)" filter="url(#pencil)" />
+          </a>
+        ))}
+      </g>
+
+      <g class="nodes">
+        {pathNodes.map((n) => {
+          const l = labelPos(n);
+          const noteId = n.href.startsWith('#note-') ? n.href.slice(6) : '';
+          const photo = noteId ? eventPhotos[noteId]?.[0] : undefined;
+          return (
+            <a class={`node ${n.kind}`} href={n.href} aria-label={`${n.label}, ${n.date}: open details`} data-nb-go={n.href.startsWith('#') ? '' : undefined}
+               data-pop-label={n.label} data-pop-date={n.date} data-pop-src={photo?.src ?? ''} data-pop-alt={photo?.alt ?? ''}
+               data-pop={photo ? '' : undefined}>
+              <circle class="halo" cx={n.x} cy={n.y} r={R[n.kind] + 9} />
+              <circle class="dot" cx={n.x} cy={n.y} r={R[n.kind]} filter="url(#pencil)" />
+              <text class="lbl" x={l.x} y={l.y} text-anchor={l.anchor}>{n.label}</text>
+              <text class="date" x={l.x} y={l.y + 15} text-anchor={l.anchor}>{n.date}</text>
+            </a>
+          );
+        })}
+      </g>
+    </svg>
+    <div class="pop" aria-hidden="true" hidden>
+      <span class="pop-tape"></span>
+      <img alt="" hidden />
+      <div class="pop-ph"><span class="mono">photo coming</span></div>
+      <p class="pop-cap hand"></p>
+    </div>
+  </div>
+  <figcaption id="path-cap" class="hand">Fig. 2 · my path. Arrows mean “then”; everything lands in what I build. Click any dot or arrow for the full story.</figcaption>
+</figure>
+
+<style>
+  .path-graph { margin: 0; }
+  .scroll { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .node { text-decoration: none; }
+  .pop {
+    position: absolute; z-index: 5; width: 168px; padding: 8px 8px 6px; background: var(--print);
+    box-shadow: 0 14px 30px #1B0F2E33; transform: rotate(3deg); pointer-events: none;
+  }
+  .pop img, .pop-ph { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .pop-ph { position: relative; background: linear-gradient(160deg, #D9C8F2, #9F80CF); }
+  .pop-ph span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; color: #1B0F2Eaa; }
+  .pop-cap { font-size: 14px; margin-top: 4px; color: #7928CA; line-height: 1.1; }
+  .pop-tape { position: absolute; left: 50%; top: -10px; width: 64px; height: 20px; background: #FF75A8BB; transform: translateX(-50%) rotate(-6deg); }
+  svg { display: block; width: 100%; min-width: 680px; height: auto; overflow: visible; }
+  .edge { cursor: pointer; outline: none; }
+  .edge .hit { fill: none; stroke: transparent; stroke-width: 18; stroke-linecap: round; pointer-events: stroke; }
+  .edge:hover .line, .edge:focus-visible .line { stroke: var(--pen); stroke-width: 3; marker-end: url(#pg-head-on); }
+  .edge:focus-visible .hit { stroke: var(--marker); stroke-opacity: .45; }
+  .edges .line {
+    fill: none; transition: stroke .15s ease, stroke-width .15s ease; stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round;
+    stroke-dasharray: var(--len); stroke-dashoffset: 0;
+  }
+  .path-graph.armed .edges .line { stroke-dashoffset: var(--len); }
+  .path-graph.armed:not(.heads) .edges .line { marker-end: none; }
+  .path-graph.drawn .edges .line { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s var(--ease-out); }
+  .path-graph.drawn .edge:nth-child(2n) .line { transition-delay: .15s; }
+  .path-graph.drawn .edge:nth-child(3n) .line { transition-delay: .3s; }
+
+  .dot { stroke: var(--ink); stroke-width: 1.8; }
+  .source .dot { fill: var(--marker); }
+  .step .dot { fill: var(--pen); }
+  .hub .dot { fill: var(--sticky); }
+  .halo { fill: none; stroke: var(--pen); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0; transition: opacity .2s ease; }
+  .node { cursor: pointer; outline: none; }
+  .node:focus-visible .halo { stroke-width: 2.5; stroke-dasharray: none; }
+  .node:hover .halo, .node:focus-visible .halo { opacity: 1; }
+  .lbl { font-family: var(--f-hand); font-size: 17px; fill: var(--ink); }
+  .date { font-family: var(--f-mono); font-size: 10.5px; fill: var(--muted); }
+  .hub .lbl { font-weight: 700; font-size: 20px; }
+  figcaption { margin-top: var(--s-3); font-size: 1.1rem; }
+  @media (prefers-reduced-motion: reduce) { .path-graph .edges .line { stroke-dashoffset: 0 !important; transition: none !important; } }
+</style>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('.path-graph');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (fig && !reduce && 'IntersectionObserver' in window) {
+    fig.classList.add('armed');
+    const io = new IntersectionObserver(([e]) => {
+      if (e?.isIntersecting) {
+        requestAnimationFrame(() => fig.classList.add('drawn'));
+        setTimeout(() => fig.classList.add('heads'), 1350);
+        io.disconnect();
+      }
+    }, { threshold: 0.3 });
+    io.observe(fig);
+  }
+
+  /* E3 · a node's photo pops out as a pinned print on hover or keyboard focus */
+  const scroll = fig?.querySelector<HTMLElement>('.scroll');
+  const pop = fig?.querySelector<HTMLElement>('.pop');
+  if (scroll && pop) {
+    const img = pop.querySelector('img') as HTMLImageElement;
+    const ph = pop.querySelector('.pop-ph') as HTMLElement;
+    const cap = pop.querySelector('.pop-cap') as HTMLElement;
+    const show = (a: SVGAElement) => {
+      const src = a.dataset.popSrc ?? '';
+      img.hidden = !src; ph.hidden = !!src;
+      if (src) { img.src = src; img.alt = a.dataset.popAlt ?? ''; }
+      cap.textContent = `${a.dataset.popLabel ?? ''} · ${a.dataset.popDate ?? ''}`;
+      pop.hidden = false;
+      const dot = a.querySelector('.dot')!.getBoundingClientRect();
+      const box = scroll.getBoundingClientRect();
+      const w = pop.offsetWidth, h = pop.offsetHeight;
+      let left = dot.right - box.left + scroll.scrollLeft + 12;
+      if (left + w > scroll.scrollLeft + box.width) left = dot.left - box.left + scroll.scrollLeft - w - 12;
+      const top = Math.max(0, dot.top - box.top - h / 2);
+      pop.style.left = `${left}px`; pop.style.top = `${top}px`;
+    };
+    const hide = () => { pop.hidden = true; };
+    fig!.querySelectorAll<SVGAElement>('a[data-pop]').forEach((a) => {
+      a.addEventListener('mouseenter', () => show(a));
+      a.addEventListener('focus', () => show(a));
+      a.addEventListener('mouseleave', hide);
+      a.addEventListener('blur', hide);
+    });
+  }
+</script>

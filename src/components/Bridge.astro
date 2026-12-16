@@ -1,0 +1,20 @@
+---
+/**
+ * The handwritten line that ends a chapter and hands the visitor to the next one (round 9).
+ * It is a real link; on the notebook it turns the page (data-nb-go, see scripts/notebook.ts).
+ */
+interface Props { to: string; text: string }
+const { to, text } = Astro.props;
+---
+<p class="bridge"><a href={`#${to}`} data-nb-go class="hand">{text} <span class="ar" aria-hidden="true">↓</span></a></p>
+
+<style>
+  .bridge { margin: 0; padding-top: var(--s-4); }
+  a { display: inline-flex; align-items: baseline; gap: 10px; font-size: clamp(1.25rem, 1.05rem + .5vw, 1.6rem); color: var(--pen); text-decoration: none;
+    background: linear-gradient(transparent 62%, color-mix(in srgb, var(--marker) 55%, transparent) 62% 92%, transparent 92%) no-repeat 0 0 / 0% 100%;
+    transition: background-size .35s var(--ease-out); }
+  a:hover, a:focus-visible { background-size: 100% 100%; }
+  .ar { display: inline-block; animation: nudge 2.2s ease-in-out infinite; }
+  @keyframes nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(5px); } }
+  @media (prefers-reduced-motion: reduce) { .ar { animation: none; } a { transition: none; } }
+</style>
