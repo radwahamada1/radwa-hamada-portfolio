@@ -8,6 +8,7 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import PathGraph from '../components/PathGraph.astro';
 import Experiments from '../components/Experiments.astro';
+import FunProjects from '../components/FunProjects.astro';
 import Contact from '../components/Contact.astro';
 import Skills from '../components/Skills.astro';
 import ChapterHead from '../components/ChapterHead.astro';
@@ -27,6 +28,7 @@ const year = new Date().getFullYear();
   <section id="experiments" class="sec" aria-labelledby="h-experiments">
     <ChapterHead id="experiments" title="What I build" />
     <Experiments />
+    <FunProjects />
     <Bridge to="skills" text="the toolbox behind them" />
   </section>
 

@@ -15,8 +15,8 @@ const projects = defineCollection({
     tagline: z.string(),
     brief: z.string(),
     ai: z.array(z.string()),
-    /** true for a project with no AI in it: the AI labels become "built with" */
-    noAi: z.boolean().default(false),
+    /** true for a project made for play: it goes in the "Just for fun" section instead of the experiments */
+    fun: z.boolean().default(false),
     year: z.number(),
     order: z.number(),
     stamp: z.string(),
