@@ -35,7 +35,7 @@ const num = String(d.order).padStart(2, '0');
 
     <div class="layout">
       <div class="body">
-        <p class="brief"><span class="kicker">for an AI engineer</span>{d.brief}</p>
+        <p class="brief"><span class="kicker">{d.noAi ? 'in short' : 'for an AI engineer'}</span>{d.brief}</p>
         {d.math && <MathMoment kind={d.math} />}
         <div class="prose"><Content /></div>
         <section class="breakdown" aria-labelledby="bd">
@@ -52,7 +52,7 @@ const num = String(d.order).padStart(2, '0');
       </div>
       <aside class="meta" aria-label="Project details">
         <section>
-          <h2 class="kicker">Key AI technologies</h2>
+          <h2 class="kicker">{d.noAi ? 'Built with' : 'Key AI technologies'}</h2>
           <ul class="chips">{d.ai.map((s) => <li>{s}</li>)}</ul>
         </section>
         <section>

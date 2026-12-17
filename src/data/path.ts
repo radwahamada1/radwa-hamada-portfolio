@@ -24,7 +24,7 @@ export const pathNodes: PathNode[] = [
   { id: 'gdg-wtm', label: 'GDG / WTM Beni Suef lead', date: '2024–25', kind: 'step', x: 760, y: 62, labelSide: 'above', href: notePage('gdg-wtm') },
   { id: 'huawei-computing', label: 'Huawei ICT · Computing Platinum', date: '2024–25', kind: 'step', x: 210, y: 400, labelSide: 'below', href: notePage('huawei') },
   { id: 'ecpc', label: 'ECPC · 4th at university', date: '2024', kind: 'source', x: 500, y: 420, labelSide: 'below', href: notePage('ecpc') },
-  { id: 'builds', label: 'builds · 2026', date: 'CogniAdvisor · CVora · RADAR · Quptan', kind: 'hub', x: 610, y: 262, labelSide: 'right', href: '#experiments' },
+  { id: 'builds', label: 'builds · 2026', date: 'RADAR · CVora · Quptan · 4 more', kind: 'hub', x: 610, y: 262, labelSide: 'right', href: '#experiments' },
 ];
 
 /** [from, to, bend] — bend curves the arrow (0 = straight, ± = which side). */
