@@ -9,7 +9,7 @@
  * Without JS every card is shown, one under another, with its first screen.
  */
 import { getCollection } from 'astro:content';
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = (await getCollection('projects')).filter((p) => !p.data.fun).sort((a, b) => a.data.order - b.data.order);
 /* key features: one from each part of the project in turn (lists of providers / app libraries are skipped), up to 5 */
 const feats = (p: (typeof projects)[number]) => {
   const groups = p.data.breakdown.filter((g) => !/provider|^app$/i.test(g.group)).map((g) => g.items);
@@ -52,8 +52,8 @@ const count = (m: NonNullable<(typeof projects)[number]['data']['media']>) => {
             <ul class="feats">{feats(p).map((f) => <li>{f}</li>)}</ul>
           </div>
           <div>
-            <h4 class="mono">{p.data.noAi ? 'built with' : 'AI & tech'}</h4>
-            <ul class="chips" aria-label={p.data.noAi ? 'Built with' : 'Key AI technologies'}>{p.data.ai.map((s) => <li>{s}</li>)}</ul>
+            <h4 class="mono">AI &amp; tech</h4>
+            <ul class="chips" aria-label="Key AI technologies">{p.data.ai.map((s) => <li>{s}</li>)}</ul>
             <h4 class="mono st">status</h4>
             <p class="status">{p.data.status}</p>
           </div>

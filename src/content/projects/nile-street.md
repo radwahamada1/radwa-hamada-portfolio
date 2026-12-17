@@ -3,7 +3,7 @@ title: Evening on the Nile
 tagline: A pixel art Egyptian street that lives in your desktop wallpaper. Play a song and everyone gets up and dances.
 brief: A street you can play with. The art, the animation and the music are all drawn and played by code in one HTML file, with no image files, libraries or build steps.
 ai: ["One HTML file", "JavaScript", "Pixel art drawn by code", "Music made by code", "Lively Wallpaper"]
-noAi: true
+fun: true
 year: 2026
 order: 7
 stamp: live
