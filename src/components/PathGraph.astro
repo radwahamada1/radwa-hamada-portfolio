@@ -18,12 +18,15 @@ function edgePath(a: PathNode, b: PathNode, bend: number) {
   const sx = a.x + ux * ra, sy = a.y + uy * ra;
   const ex = b.x - ux * rb, ey = b.y - uy * rb;
   const mx = (sx + ex) / 2 - uy * len * bend, my = (sy + ey) / 2 + ux * len * bend;
-  return { d: `M${sx.toFixed(1)} ${sy.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`, len };
+  return { d: `M${sx.toFixed(1)} ${sy.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`, len, mid: { x: (sx + 2 * mx + ex) / 4, y: (sy + 2 * my + ey) / 4 } };
 }
 const edges = pathEdges.flatMap(([f, t, bend]) => {
   const a = byId.get(f), b = byId.get(t);
   return a && b ? [{ id: `${f}-${t}`, href: b.href, label: `${a.label}, then ${b.label}: open details`, ...edgePath(a, b, bend) }] : [];
 });
+
+/* the sign that says arrows can be clicked: it taps the arrow with empty paper beside it, on the side a phone shows first */
+const tap = edges.find((e) => e.id === 'huawei-cloud-huawei-computing')?.mid;
 
 function labelPos(n: PathNode) {
   const r = R[n.kind] + 10;
@@ -78,6 +81,20 @@ function labelPos(n: PathNode) {
           );
         })}
       </g>
+
+      {tap && (
+        <g class="sign" aria-hidden="true">
+          <g transform={`translate(${(tap.x - 112).toFixed(1)} ${(tap.y - 22).toFixed(1)}) rotate(-4)`}>
+            <rect class="note" x="-74" y="-27" width="148" height="54" rx="3" />
+            <text class="say" x="0" y="-4" text-anchor="middle">click any arrow</text>
+            <text class="sub" x="0" y="14" text-anchor="middle">it opens the story</text>
+          </g>
+          <circle class="ring" cx={tap.x.toFixed(1)} cy={tap.y.toFixed(1)} r="15" />
+          <g transform={`translate(${tap.x.toFixed(1)} ${tap.y.toFixed(1)}) scale(-1.25 1.25) rotate(-14)`}>
+            <path class="hand" d="M-2.6 2.4a2.6 2.6 0 0 1 5.2 0V11l1.2-.4a2.3 2.3 0 0 1 3 1.1l.2.3.9-.2a2.3 2.3 0 0 1 2.8 1.4l.1.4.5-.1a2.2 2.2 0 0 1 2.7 2.1V21a8 8 0 0 1-8 8H4.200a8 8 0 0 1-6.300-3.100l-5.600-7.300a2.400 2.400 0 0 1 3.600-3.100l1.500 1.500Z" />
+          </g>
+        </g>
+      )}
     </svg>
     <div class="pop" aria-hidden="true" hidden>
       <span class="pop-tape"></span>
@@ -117,6 +134,17 @@ function labelPos(n: PathNode) {
   .path-graph.drawn .edge:nth-child(2n) .line { transition-delay: .15s; }
   .path-graph.drawn .edge:nth-child(3n) .line { transition-delay: .3s; }
 
+  /* the click sign: lets clicks through to the arrow under it */
+  .sign { pointer-events: none; transition: opacity .4s ease; }
+  .path-graph.armed:not(.heads) .sign { opacity: 0; }
+  .note { fill: var(--marker); stroke: var(--ink); stroke-width: 1.4; }
+  .say { font-family: var(--f-hand); font-size: 18px; font-weight: 700; fill: var(--marker-ink); }
+  .sub { font-family: var(--f-mono); font-size: 10.5px; fill: var(--marker-ink); }
+  .ring { fill: none; stroke: var(--pen); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring 1.8s ease-out infinite; }
+  .hand { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; animation: press 1.8s ease-in-out infinite; }
+  @keyframes ring { 0%, 30% { transform: scale(.2); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+  @keyframes press { 0%, 60%, 100% { transform: translateY(5px); } 32% { transform: translateY(0); } }
+
   .dot { stroke: var(--ink); stroke-width: 1.8; }
   .source .dot { fill: var(--marker); }
   .step .dot { fill: var(--pen); }
@@ -129,7 +157,7 @@ function labelPos(n: PathNode) {
   .date { font-family: var(--f-mono); font-size: 10.5px; fill: var(--muted); }
   .hub .lbl { font-weight: 700; font-size: 20px; }
   figcaption { margin-top: var(--s-3); font-size: 1.1rem; }
-  @media (prefers-reduced-motion: reduce) { .path-graph .edges .line { stroke-dashoffset: 0 !important; transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .path-graph .edges .line { stroke-dashoffset: 0 !important; transition: none !important; } .ring, .hand { animation: none; } }
 </style>
 
 <script>

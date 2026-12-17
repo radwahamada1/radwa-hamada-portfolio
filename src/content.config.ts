@@ -15,6 +15,8 @@ const projects = defineCollection({
     tagline: z.string(),
     brief: z.string(),
     ai: z.array(z.string()),
+    /** true for a project with no AI in it: the AI labels become "built with" */
+    noAi: z.boolean().default(false),
     year: z.number(),
     order: z.number(),
     stamp: z.string(),
@@ -26,7 +28,7 @@ const projects = defineCollection({
     demo: z.url().nullable().default(null),
     /** real screenshots / clips shown beside the project in the spotlight (files in /public/projects) */
     media: z.object({
-      frame: z.enum(['browser', 'chart', 'panel', 'popup', 'video']),
+      frame: z.enum(['browser', 'chart', 'panel', 'popup', 'square', 'video']),
       bar: z.string(),
       note: z.string().optional(),
       shots: z.array(z.object({ src: z.string(), cap: z.string(), poster: z.string().optional() })).min(1),
