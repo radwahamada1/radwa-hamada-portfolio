@@ -45,6 +45,7 @@ const data = {
 </style>
 
 <script>
+  import { go } from '../scripts/reader';
   type Data = { name: string; role: string; brief: string; email: string; phone: string;
     projects: { id: string; title: string; stamp: string }[]; awards: { head: string; title: string; when: string }[];
     skills: { title: string; items: string[] }[]; socials: { label: string; url: string }[]; sections: { id: string; label: string }[] };
@@ -69,7 +70,6 @@ const data = {
     if (last instanceof HTMLElement) last.focus();
   }
   const isOpen = () => term.classList.contains('open');
-  const onHome = () => !!document.getElementById(D.sections[0]?.id ?? 'index');
 
   function run(raw: string) {
     const cmd = raw.trim().replace(/\s+/g, ' ');
@@ -82,7 +82,7 @@ const data = {
       case 'ls': print(D.projects.map((p) => `<span class="k">${esc(p.id)}</span>  ${esc(p.title)} <span class="dim">[${esc(p.stamp)}]</span>`).join('\n')); break;
       case 'open': case 'cat': {
         const p = D.projects.find((q) => q.id === arg || q.title.toLowerCase() === arg);
-        if (p) { print(`<span class="dim">opening ${esc(p.title)}…</span>`); setTimeout(() => { location.href = `/projects/${p.id}/`; }, 350); }
+        if (p) { print(`<span class="dim">opening ${esc(p.title)}…</span>`); setTimeout(() => { close(); go(`/projects/${p.id}/`); }, 350); }
         else print(`no project called "${esc(arg)}". try <span class="k">ls projects</span>`);
         break;
       }
@@ -101,10 +101,9 @@ const data = {
         const s = D.sections.find((q) => q.id.startsWith(arg) || q.label.toLowerCase().startsWith(arg));
         if (!arg || !s) { print(`sections: ${D.sections.map((q) => q.id).join(' ')}`); break; }
         print(`turning to ${esc(s.label)}…`);
-        const tab = document.querySelector<HTMLAnchorElement>(`a[data-nb-tab][href="#${s.id}"]`);
+        const tab = document.querySelector<HTMLAnchorElement>(`a[data-nb-tab="${s.id}"]`);
         if (tab && tab.offsetParent) { close(); tab.click(); }
-        else if (onHome()) { close(); location.hash = s.id; }
-        else location.href = `/#${s.id}`;
+        else { close(); go(`/#${s.id}`); }
         break;
       }
       case 'sudo': print(cmd.toLowerCase() === 'sudo hire radwa' ? `<span class="dim">[sudo] password for visitor:</span> ********\n<span class="y">permission granted ✶</span>  say hi → <a href="mailto:${esc(D.email)}">${esc(D.email)}</a>` : 'nice try 😄'); break;

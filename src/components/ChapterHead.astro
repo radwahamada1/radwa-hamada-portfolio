@@ -3,18 +3,22 @@
  * The one way every chapter opens (round 9): a handwritten question, then the chapter title.
  * The question and number come from `sections` in site.ts, so the menu and the headings never disagree.
  */
+import BackButton from './BackButton.astro';
 import { sections } from '../data/site';
 interface Props { id: (typeof sections)[number]['id']; title: string; hidden?: boolean }
 const { id, title } = Astro.props;
-const s = sections.find((x) => x.id === id)!;
+const i = sections.findIndex((x) => x.id === id);
+const s = sections[i]!, prev = sections[i - 1];
 ---
 <header class="chap">
+  {prev && <BackButton href={`#${prev.id}`} to={`“${prev.label}”`} />}
   <p class="q hand"><span class="no mono">chapter {s.mark}</span> {s.question}</p>
   <h2 id={`h-${id}`}>{title}</h2>
 </header>
 
 <style>
-  .chap { display: grid; gap: var(--s-2); }
+  .chap { display: grid; gap: var(--s-2); justify-items: start; }
+  .chap > :global(.nav-btn) { margin-bottom: var(--s-3); }
   .q { font-size: clamp(1.15rem, 1rem + .4vw, 1.45rem); color: var(--pen); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .no { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1.5px solid var(--rule); border-radius: 999px; padding: 2px 9px; }
   h2 { font-size: var(--t-2xl); font-weight: 800; letter-spacing: -0.04em; line-height: 1; }

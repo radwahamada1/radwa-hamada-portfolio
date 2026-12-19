@@ -4,7 +4,7 @@
  * Same words, figures, photos and links that used to open inside the timeline.
  */
 import Base from '../../layouts/Base.astro';
-import SparkLogo from '../../components/SparkLogo.astro';
+import BackButton from '../../components/BackButton.astro';
 import NightToggle from '../../components/NightToggle.astro';
 import Gallery from '../../components/Gallery.astro';
 import { fieldNotes, notePage } from '../../data/notes';
@@ -26,10 +26,10 @@ const n = notes[i]!;
 const prev = notes[i - 1], next = notes[i + 1];
 const kind = { work: 'work', volunteering: 'leading & volunteering', achievement: 'award' }[n.category];
 ---
-<Base title={`${n.title} · ${person.first} ${person.last}`} description={n.body} showMap={false}>
+<Base title={`${n.title} · ${person.first} ${person.last}`} description={n.body} chapter="road">
   <article class="note">
     <header class="topbar">
-      <a class="brand" href="/#road"><SparkLogo size={30} /><span>← back to my path</span></a>
+      <BackButton href="/#road" to="“my path”" />
       <NightToggle />
     </header>
 
@@ -49,16 +49,21 @@ const kind = { work: 'work', volunteering: 'leading & volunteering', achievement
     {n.links && <ul class="refs">{n.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.label} <span aria-hidden="true">↗</span></a></li>)}</ul>}
 
     <nav class="pager" aria-label="More of my path">
-      {prev ? <a href={notePage(prev.id)}>← {prev.title}</a> : <a href="/#road">← my path</a>}
-      {next ? <a href={notePage(next.id)}>{next.title} →</a> : <a href="/#experiments">what I build →</a>}
+      {prev ? <a class="nav-btn" href={notePage(prev.id)}>← {prev.title}</a> : <a class="nav-btn" href="/#road">← my path</a>}
+      {next ? <a class="nav-btn" href={notePage(next.id)}>{next.title} →</a> : <a class="nav-btn" href="/#experiments">what I build →</a>}
     </nav>
   </article>
 </Base>
 
 <style>
   .note { max-width: 1120px; padding-block: var(--s-5) var(--s-8); display: grid; gap: var(--s-7); }
-  .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); }
-  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-mono); font-size: 13px; font-weight: 600; }
+  /* stays in reach while reading; only its buttons catch clicks */
+  .topbar { position: sticky; z-index: 12; top: calc(var(--nb-t) + 12px); display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); pointer-events: none; }
+  .topbar > :global(*) { pointer-events: auto; position: relative; }
+  /* text scrolling up fades into the paper before it reaches the buttons */
+  .topbar::before { content: ""; position: absolute; inset: -14px -10px -16px; background: linear-gradient(var(--paper) 78%, transparent); }
+  .topbar > :global(.night-toggle:not([aria-pressed="true"])) { background: var(--paper); }
+  @media (max-width: 760px) { .topbar { top: 46px; margin-top: 26px; } .topbar::before { top: -48px; } }
   .head { display: grid; gap: var(--s-3); max-width: 70ch; }
   .headline { font-size: var(--t-xl); font-weight: 800; }
   .marker { background: linear-gradient(transparent 55%, var(--marker) 55%); color: var(--ink); padding: 0 4px; }
@@ -71,7 +76,5 @@ const kind = { work: 'work', volunteering: 'leading & volunteering', achievement
   .pics { display: block; }
   .pics > summary { list-style: none; }
   .refs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3); font-family: var(--f-mono); font-size: 13px; }
-  .pager { display: flex; justify-content: space-between; gap: var(--s-4); border-top: 1.5px solid var(--ink); padding-top: var(--s-4); font-family: var(--f-mono); font-size: 13px; }
-  .pager a { text-decoration: none; }
-  .pager a:hover { text-decoration: underline; text-decoration-color: var(--marker); text-decoration-thickness: 3px; }
+  .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-4); border-top: 1.5px solid var(--ink); padding-top: var(--s-4); font-family: var(--f-mono); font-size: 13px; }
 </style>

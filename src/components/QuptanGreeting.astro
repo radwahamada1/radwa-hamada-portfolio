@@ -38,19 +38,33 @@
   .qp-bubble.in-card .l0 { font-weight: 700; }
   .qp-bubble.in-card .l1 { font: 400 18px/26px var(--f-hand); color: #4B3A66; }
   .qp-bubble.in-card .l2 { font: 700 18px/26px var(--f-hand); color: #7928CA; }
+  /* on her stage there is less room: smaller handwriting, and only one of her at a time */
+  .stage .qp-bubble.in-card { min-width: 0; width: max-content; padding: 20px 14px 20px 18px; font: 400 15px/20px var(--f-hand); background-image: repeating-linear-gradient(transparent 0 19px, #7928CA2E 19px 20px); background-position: 0 0; }
+  .stage .qp-bubble.in-card .l1 { font: 400 15px/20px var(--f-hand); }
+  .stage .qp-bubble.in-card .l2 { font: 700 15px/20px var(--f-hand); }
+  @media (max-width: 480px) {
+    .stage .qp-bubble.in-card { padding: 16px 8px 14px 11px; }
+    .stage .qp-bubble.in-card, .stage .qp-bubble.in-card .l1, .stage .qp-bubble.in-card .l2 { font-size: 13.5px; line-height: 18px; background-size: auto; }
+  }
+  .stage.greeting .look { visibility: hidden; }
+  .stage.greeting .idle { visibility: hidden; }
   .qp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .qp-bubble { transition: opacity .3s; transform: none; opacity: 0; } .qp-bubble.on { opacity: 1; } .qp-bubble.off { opacity: 0; } }
 </style>
 
 <script>
-  import { greet, preload } from '../scripts/quptan';
+  import { greet, preload, rest } from '../scripts/quptan';
   const title = document.getElementById('card-quptan');
   const card = title?.closest<HTMLElement>('.card');
-  if (card) {
+  const stage = card?.querySelector<HTMLElement>('.stage');
+  if (card && stage) {
+    const idle = stage.querySelector<HTMLCanvasElement>('.idle')!;
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); void rest(idle); } }).observe(stage);
     card.addEventListener('pointerenter', () => { preload(); }, { once: true });
     card.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('a, button, [data-screen]')) return;   // Details still opens the project
-      greet(card);
+      if ((e.target as HTMLElement).closest('a, button')) return;   // the buttons keep their own jobs
+      void greet(stage);
     });
+    stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void greet(stage); } });
   }
 </script>

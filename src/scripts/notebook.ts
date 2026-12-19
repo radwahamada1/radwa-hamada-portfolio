@@ -41,7 +41,7 @@ export function mountNotebook(sectionIds: string[]): void {
   const ctx = cv.getContext('2d');
   if (!ctx) return;
 
-  let W = 0, H = 0, L = 0, T = 0, dpr = 1, busy = false, cur = 0;
+  let W = 0, H = 0, L = 0, T = 0, dpr = 1, busy = false, cur = 0, queued = -1;
 
   /* ---------- one chapter at a time ---------- */
   const sectionsEls = sectionIds.map((id) => document.getElementById(id));
@@ -164,7 +164,7 @@ export function mountNotebook(sectionIds: string[]): void {
   const jump = (y: number) => window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
   function turnTo(i: number, then?: () => void) {
     if (busy || i < 0 || i >= sectionIds.length) return;
-    const finish = () => { busy = false; idle(); then?.(); };
+    const finish = () => { busy = false; idle(); then?.(); if (queued >= 0) { const q = queued; queued = -1; turnTo(q); } };
     if (i === cur) { jump(0); then?.(); return; }
     if (reduce.matches || W < 400) { show(i); jump(0); then?.(); return; }
     busy = true;
@@ -183,8 +183,10 @@ export function mountNotebook(sectionIds: string[]): void {
     }
   }
 
+  /* every chapter gets its own step in the browser history, so Back returns to the previous one */
+  const visit = (h: string) => { if (location.hash !== h && !(h === `#${sectionIds[0]}` && !location.hash)) history.pushState(null, '', h); };
   /* tabs turn the page; the corner can be dragged like a real sheet */
-  tabs.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); turnTo(i); history.replaceState(null, '', `#${sectionIds[i]}`); }));
+  tabs.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); if (busy) return; visit(`#${sectionIds[i]}`); turnTo(i); }));
   /* every other link to a chapter (bridges, the phone bar, the footer, the graph) turns the page too;
      a link to something inside a hidden chapter turns to that chapter, then scrolls to it */
   document.addEventListener('click', (e) => {
@@ -196,12 +198,24 @@ export function mountNotebook(sectionIds: string[]): void {
     const i = indexFromHash(href);
     if (i < 0) return;
     e.preventDefault();
-    history.replaceState(null, '', href);
+    if (busy) return;
+    visit(href);
     const id = href.slice(1), el = document.getElementById(id);
     const isChapter = sectionIds.includes(id);
     turnTo(i, () => { if (!isChapter && el) el.scrollIntoView({ block: 'start' }); });
   });
-  window.addEventListener('hashchange', () => { const i = indexFromHash(location.hash); if (i >= 0) turnTo(i); });
+  window.addEventListener('hashchange', () => {
+    if (root.classList.contains('nb-leaf')) return;
+    const i = location.hash ? indexFromHash(location.hash) : 0;
+    if (i < 0 || i === cur) return;
+    if (busy) queued = i; else turnTo(i);
+  });
+  /* a story was closed (scripts/reader.ts): show the chapter it returns to, at the spot it was left */
+  document.addEventListener('nb:goto', (e) => {
+    const { id, y } = (e as CustomEvent<{ id: string; y: number }>).detail;
+    const i = indexFromHash(`#${id}`);
+    show(i >= 0 ? i : 0); jump(y);
+  });
   /* keyboard: the tabs are real links, so Tab + Enter turns pages; Page Up / Page Down keep scrolling as before */
   if (corner) {
     let dragging = false, lastT = 0, sheet: HTMLElement | null = null, backY = 0;

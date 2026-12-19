@@ -3,7 +3,7 @@
  * Gallery effect · the story in arrows (approved for GDSC EELU).
  * Prints in story order, joined by hand-drawn arrows like the path graph.
  * When the note opens, prints drop in one by one and each arrow draws itself.
- * Clicking a print opens it full size.
+ * Clicking a print opens it in the picture viewer.
  */
 import type { EventPhoto } from '../data/photos';
 interface Props { photos: EventPhoto[] }
@@ -14,14 +14,14 @@ const arrows = [
   { d: 'M2 14C20 24 40 24 58 12', head: 'M47 6l11 6-10 8' },
 ];
 ---
-<ol class="story">
+<ol class="story" data-zoom-group>
   {photos.map((p, i) => (
     <>
       <li class="step" style={`--r:${tilts[i % tilts.length]}deg;--i:${i}`}>
-        <a class="print" href={p.src} target="_blank" rel="noopener" aria-label={`Open full size: ${p.caption ?? p.alt}`}>
+        <button type="button" class="print" data-zoom={p.src} data-zoom-cap={p.caption ?? ''} aria-label={`Look closer: ${p.caption ?? p.alt}`}>
           <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
           {p.caption && <span class="cap hand">{p.caption}</span>}
-        </a>
+        </button>
         {p.step && <p class="label mono">{String(i + 1).padStart(2, '0')} · {p.step}</p>}
       </li>
       {i < photos.length - 1 && (
@@ -37,7 +37,7 @@ const arrows = [
   .story { list-style: none; margin: 0; padding: var(--s-2) 0 0; display: flex; align-items: center; gap: var(--s-3); }
   .step { flex: 1 1 0; min-width: 0; display: grid; gap: var(--s-2); justify-items: center; }
   .print {
-    position: relative; display: block; width: 100%; background: var(--print); padding: 8px 8px 32px;
+    position: relative; display: block; width: 100%; background: var(--print); padding: 8px 8px 32px; border: 0;
     box-shadow: 0 14px 30px #1B0F2E33; transform: rotate(var(--r)); text-decoration: none;
     transition: transform .3s var(--ease-out), box-shadow .3s ease; cursor: zoom-in;
   }

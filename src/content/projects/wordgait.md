@@ -15,7 +15,7 @@ breakdown:
   - group: Checker
     items: ["Python script that lists likely AI phrasing with line numbers", "Needs no network", "Tested on 500 human and 700 AI texts from the HAP-E corpus", "Much weaker on fiction and scripts"]
 repo: https://github.com/radwahamada1/wordgait
-media: {"frame": "square", "bar": "Wordgait · demo", "note": "frames from the demo video", "shots": [{"src": "wordgait-cross.webp", "cap": "It crosses out the sentences that say nothing"}, {"src": "wordgait-email.webp", "cap": "Then it writes the email from the facts you gave"}, {"src": "wordgait-chat.webp", "cap": "The same question with and without Wordgait"}]}
+media: {"frame": "screen", "bg": "#17130E", "bar": "Wordgait · demo", "note": "frames from the demo video", "shots": [{"src": "wordgait-cross.webp", "cap": "It crosses out the sentences that say nothing"}, {"src": "wordgait-email.webp", "cap": "Then it writes the email from the facts you gave"}, {"src": "wordgait-chat.webp", "cap": "The same question with and without Wordgait"}]}
 source: Wordgait README
 ---
 

@@ -28,7 +28,9 @@ const projects = defineCollection({
     demo: z.url().nullable().default(null),
     /** real screenshots / clips shown beside the project in the spotlight (files in /public/projects) */
     media: z.object({
-      frame: z.enum(['browser', 'chart', 'panel', 'popup', 'square', 'video']),
+      frame: z.enum(['screen', 'video']),
+      /** colour around a screen that doesn't fill the frame */
+      bg: z.string().optional(),
       bar: z.string(),
       note: z.string().optional(),
       shots: z.array(z.object({ src: z.string(), cap: z.string(), poster: z.string().optional() })).min(1),

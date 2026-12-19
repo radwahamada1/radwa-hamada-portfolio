@@ -24,18 +24,18 @@ import { settings } from '../data/site';
 </style>
 
 <script>
-  const btn = document.getElementById('night-toggle');
-  if (btn) {
-    const root = document.documentElement;
-    const sync = () => btn.setAttribute('aria-pressed', String(root.dataset.theme === 'night'));
+  /* one listener for every toggle, also those on story pages opened later */
+  const root = document.documentElement;
+  const sync = () => document.querySelectorAll('.night-toggle').forEach((b) => b.setAttribute('aria-pressed', String(root.dataset.theme === 'night')));
+  sync();
+  window.addEventListener('nb-theme', sync);
+  document.addEventListener('nb:open', sync);
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest?.('.night-toggle')) return;
+    const night = root.dataset.theme !== 'night';
+    if (night) root.dataset.theme = 'night';
+    else delete root.dataset.theme;
+    try { localStorage.setItem('notebook-theme', night ? 'night' : 'paper'); } catch { /* storage blocked */ }
     sync();
-    window.addEventListener('nb-theme', sync);
-    btn.addEventListener('click', () => {
-      const night = root.dataset.theme !== 'night';
-      if (night) root.dataset.theme = 'night';
-      else delete root.dataset.theme;
-      try { localStorage.setItem('notebook-theme', night ? 'night' : 'paper'); } catch { /* storage blocked */ }
-      sync();
-    });
-  }
+  });
 </script>

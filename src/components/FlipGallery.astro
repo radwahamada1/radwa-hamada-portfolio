@@ -26,6 +26,7 @@ const [front, back] = photos;
       </span>
     </button>
     <p class="flip-hint hand" aria-hidden="true"><span class="arc">↻</span> <span class="t">click to turn it over</span></p>
+    <button type="button" class="nav-btn flip-zoom">look closer <span aria-hidden="true">⌕</span></button>
   </div>
 )}
 
@@ -66,15 +67,3 @@ const [front, back] = photos;
     .flip[aria-pressed="true"] .front { opacity: 0; }
   }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLElement>('[data-flip]').forEach((root) => {
-    const btn = root.querySelector<HTMLButtonElement>('.flip');
-    const hint = root.querySelector<HTMLElement>('.flip-hint .t');
-    btn?.addEventListener('click', () => {
-      const on = btn.getAttribute('aria-pressed') !== 'true';
-      btn.setAttribute('aria-pressed', String(on));
-      if (hint) hint.textContent = on ? 'click to turn it back' : 'click to turn it over';
-    });
-  });
-</script>

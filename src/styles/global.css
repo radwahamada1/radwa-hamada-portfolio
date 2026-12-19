@@ -54,6 +54,21 @@ button { font: inherit; color: inherit; }
 /* at night the text turns dark, so the band must cover the whole glyph */
 :root[data-theme="night"] .marker::before { bottom: -0.04em; height: 1.08em; }
 
+/* buttons that move you around the notebook: back, previous, next */
+.nav-btn {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 17px 8px 14px; cursor: pointer;
+  font: 600 14px/1.25 var(--f-mono); color: var(--ink); text-decoration: none; background: var(--paper);
+  border: 1.5px solid var(--ink); border-radius: 999px; box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .15s ease, box-shadow .15s ease, background-color .2s ease;
+}
+.nav-btn.back { background: var(--marker); color: var(--marker-ink); }
+.nav-btn .ar { font-size: 1.25em; line-height: 1; transition: transform .2s ease; }
+.nav-btn:hover, .nav-btn:focus-visible { background: var(--marker); color: var(--marker-ink); transform: translate(-1px, -2px); box-shadow: 4px 5px 0 var(--ink); }
+.nav-btn:hover .ar { transform: translateX(-3px); }
+.nav-btn:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; border-radius: 999px; }
+.nav-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+@media (prefers-reduced-motion: reduce) { .nav-btn, .nav-btn .ar { transition: none; } }
+
 /* Scroll-drawn sketches. Only armed when JS runs and motion is allowed, so the page is complete at rest. */
 .reveal-on [data-reveal] .marker::before { transform-origin: left; transition: transform .7s .25s var(--ease-out); }
 .reveal-on [data-reveal]:not(.is-in) .marker::before { transform: rotate(-1.4deg) skewX(-8deg) scaleX(0); }

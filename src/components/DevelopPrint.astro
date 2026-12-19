@@ -9,13 +9,15 @@ interface Props { photos: EventPhoto[]; note?: string | undefined }
 const { photos, note } = Astro.props;
 const tilts = [-3, 2.5, -1.5];
 ---
-<div class="develop-wrap">
+<div class="develop-wrap" data-zoom-group>
   {photos.map((p, i) => {
     const wide = (p.width ?? 3) > (p.height ?? 4);
     return (
       <figure class:list={['develop', { wide }]} style={`--tilt:${tilts[i % tilts.length]}deg;--i:${i}`}>
         <span class:list={['tape', i % 2 ? 'ivory' : 'pink']} aria-hidden="true"></span>
-        <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+        <button type="button" class="zoom" data-zoom={p.src} data-zoom-cap={p.caption ?? ''} aria-label={`Look closer: ${p.caption ?? p.alt}`}>
+          <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+        </button>
         {p.caption && <figcaption class="hand">{p.caption}</figcaption>}
       </figure>
     );

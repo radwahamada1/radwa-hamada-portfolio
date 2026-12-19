@@ -17,7 +17,7 @@ breakdown:
     items: ["Everything in one HTML file", "No image files, libraries or build steps", "Works offline"]
 repo: https://github.com/radwahamada1/nile-street
 demo: https://radwahamada1.github.io/nile-street/
-media: {"frame": "video", "bar": "Evening on the Nile", "note": "from the project video, sound off", "shots": [{"src": "nile-dance.mp4", "poster": "nile-dance.webp", "cap": "Play a song and the whole street dances"}, {"src": "nile-street.mp4", "poster": "nile-street.webp", "cap": "The neighbours talk in Egyptian Arabic"}]}
+media: {"frame": "video", "bg": "#1B0F2E", "bar": "Evening on the Nile", "note": "from the project video, sound off", "shots": [{"src": "nile-dance.mp4", "poster": "nile-dance.webp", "cap": "Play a song and the whole street dances"}, {"src": "nile-street.mp4", "poster": "nile-street.webp", "cap": "The neighbours talk in Egyptian Arabic"}]}
 source: Evening on the Nile README
 ---
 

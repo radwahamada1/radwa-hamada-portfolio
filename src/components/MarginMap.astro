@@ -4,12 +4,14 @@
  * are the one menu, so this stays hidden there.
  */
 import { sections } from '../data/site';
+interface Props { chapter?: string | undefined }
+const { chapter } = Astro.props;
 ---
 <nav class="margin-map" aria-label="Chapters">
   <ol>
-    {sections.map((s, i) => (
+    {sections.map((s) => (
       <li>
-        <a href={`#${s.id}`} data-map-link={s.id} aria-current={i === 0 ? 'location' : undefined}>
+        <a href={`${chapter ? '/' : ''}#${s.id}`} data-map-link={s.id} aria-current={s.id === (chapter ?? 'index') ? 'location' : undefined}>
           <span class="node" aria-hidden="true">{s.mark}</span>
           <span class="label">{s.label}</span>
         </a>

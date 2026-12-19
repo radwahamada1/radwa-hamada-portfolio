@@ -16,7 +16,7 @@ breakdown:
     items: ["Python", "Docker"]
 math: constraint
 repo: https://github.com/radwahamada1/-AI-Academic-Advisor
-media: {"frame": "browser", "bar": "CogniAdvisor · web app", "shots": [{"src": "cogni-plan.webp", "cap": "A study plan built from prerequisites, credit limits and what’s left to graduate"}, {"src": "cogni-chatbot.webp", "cap": "The bylaws chatbot answers from the university rules (RAG)"}, {"src": "cogni-register.webp", "cap": "Students enter the courses they finished and their grades"}]}
+media: {"frame": "screen", "bar": "CogniAdvisor · web app", "shots": [{"src": "cogni-plan.webp", "cap": "A study plan built from prerequisites, credit limits and what’s left to graduate"}, {"src": "cogni-chatbot.webp", "cap": "The bylaws chatbot answers from the university rules (RAG)"}, {"src": "cogni-register.webp", "cap": "Students enter the courses they finished and their grades"}]}
 source: Resume, Selected Projects
 ---
 

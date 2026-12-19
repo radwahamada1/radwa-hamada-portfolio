@@ -22,7 +22,7 @@ function edgePath(a: PathNode, b: PathNode, bend: number) {
 }
 const edges = pathEdges.flatMap(([f, t, bend]) => {
   const a = byId.get(f), b = byId.get(t);
-  return a && b ? [{ id: `${f}-${t}`, href: b.href, label: `${a.label}, then ${b.label}: open details`, ...edgePath(a, b, bend) }] : [];
+  return a && b ? [{ id: `${f}-${t}`, to: t, href: b.href, label: `${a.label}, then ${b.label}: open details`, ...edgePath(a, b, bend) }] : [];
 });
 
 /* the sign that says arrows can be clicked: it taps the arrow with empty paper beside it, on the side a phone shows first */
@@ -56,7 +56,7 @@ function labelPos(n: PathNode) {
 
       <g class="edges">
         {edges.map((e) => (
-          <a class="edge" href={e.href} aria-label={e.label} data-nb-go={e.href.startsWith('#') ? '' : undefined}>
+          <a class="edge" data-to={e.to} href={e.href} aria-label={e.label} data-nb-go={e.href.startsWith('#') ? '' : undefined}>
             <title>{e.label}</title>
             <path class="hit" d={e.d} />
             <path class="line" d={e.d} style={`--len:${Math.ceil(e.len * 1.2)}`} marker-end="url(#pg-head)" filter="url(#pencil)" />
@@ -70,9 +70,10 @@ function labelPos(n: PathNode) {
           const noteId = n.href.startsWith('#note-') ? n.href.slice(6) : '';
           const photo = noteId ? eventPhotos[noteId]?.[0] : undefined;
           return (
-            <a class={`node ${n.kind}`} href={n.href} aria-label={`${n.label}, ${n.date}: open details`} data-nb-go={n.href.startsWith('#') ? '' : undefined}
+            <a class={`node ${n.kind}`} data-node={n.id} href={n.href} aria-label={`${n.label}, ${n.date}: open details`} data-nb-go={n.href.startsWith('#') ? '' : undefined}
                data-pop-label={n.label} data-pop-date={n.date} data-pop-src={photo?.src ?? ''} data-pop-alt={photo?.alt ?? ''}
                data-pop={photo ? '' : undefined}>
+              <circle class="reach" cx={n.x} cy={n.y} r={R[n.kind] + 14} />
               <circle class="halo" cx={n.x} cy={n.y} r={R[n.kind] + 9} />
               <circle class="dot" cx={n.x} cy={n.y} r={R[n.kind]} filter="url(#pencil)" />
               <text class="lbl" x={l.x} y={l.y} text-anchor={l.anchor}>{n.label}</text>
@@ -122,7 +123,9 @@ function labelPos(n: PathNode) {
   svg { display: block; width: 100%; min-width: 680px; height: auto; overflow: visible; }
   .edge { cursor: pointer; outline: none; }
   .edge .hit { fill: none; stroke: transparent; stroke-width: 18; stroke-linecap: round; pointer-events: stroke; }
-  .edge:hover .line, .edge:focus-visible .line { stroke: var(--pen); stroke-width: 3; marker-end: url(#pg-head-on); }
+  /* only a real mouse hovers: on touch screens a tap must not leave the arrow lit */
+  @media (hover: hover) { .edge:hover .line { stroke: var(--pen); stroke-width: 3; marker-end: url(#pg-head-on); } }
+  .edge:focus-visible .line { stroke: var(--pen); stroke-width: 3; marker-end: url(#pg-head-on); }
   .edge:focus-visible .hit { stroke: var(--marker); stroke-opacity: .45; }
   .edges .line {
     fill: none; transition: stroke .15s ease, stroke-width .15s ease; stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round;
@@ -152,7 +155,13 @@ function labelPos(n: PathNode) {
   .halo { fill: none; stroke: var(--pen); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0; transition: opacity .2s ease; }
   .node { cursor: pointer; outline: none; }
   .node:focus-visible .halo { stroke-width: 2.5; stroke-dasharray: none; }
-  .node:hover .halo, .node:focus-visible .halo { opacity: 1; }
+  /* a wider catch area keeps a click near a dot on the dot, off the arrows that end there */
+  .reach { fill: transparent; }
+  @media (hover: hover) { .node:hover .halo { opacity: 1; } }
+  .node:focus-visible .halo { opacity: 1; }
+  /* the chosen dot, and nothing else, stays marked */
+  .node.sel .halo { opacity: 1; stroke-width: 3; stroke-dasharray: none; }
+  .node.sel .lbl { fill: var(--pen); font-weight: 700; }
   .lbl { font-family: var(--f-hand); font-size: 17px; fill: var(--ink); }
   .date { font-family: var(--f-mono); font-size: 10.5px; fill: var(--muted); }
   .hub .lbl { font-weight: 700; font-size: 20px; }
@@ -174,6 +183,16 @@ function labelPos(n: PathNode) {
     }, { threshold: 0.3 });
     io.observe(fig);
   }
+
+  /* mark the one dot whose story was opened; an arrow marks the dot it leads to, never itself */
+  const nodes = Array.from(fig?.querySelectorAll<SVGAElement>('.node') ?? []);
+  document.addEventListener('nb:open', (e) => {
+    const { path, opener } = (e as CustomEvent<{ path: string; opener: Element | null }>).detail;
+    const id = opener?.getAttribute('data-node') ?? opener?.getAttribute('data-to');
+    const same = nodes.filter((n) => n.getAttribute('href') === path);
+    const pick = nodes.find((n) => n.dataset.node === id) ?? same.find((n) => n.classList.contains('sel')) ?? same[0];
+    nodes.forEach((n) => { n.classList.toggle('sel', n === pick); if (n === pick) n.setAttribute('aria-current', 'true'); else n.removeAttribute('aria-current'); });
+  });
 
   /* E3 · a node's photo pops out as a pinned print on hover or keyboard focus */
   const scroll = fig?.querySelector<HTMLElement>('.scroll');
@@ -199,9 +218,10 @@ function labelPos(n: PathNode) {
     const hide = () => { pop.hidden = true; };
     fig!.querySelectorAll<SVGAElement>('a[data-pop]').forEach((a) => {
       a.addEventListener('mouseenter', () => show(a));
-      a.addEventListener('focus', () => show(a));
+      a.addEventListener('focus', () => { if (a.matches(':focus-visible')) show(a); });
       a.addEventListener('mouseleave', hide);
       a.addEventListener('blur', hide);
     });
+    document.addEventListener('nb:open', hide);
   }
 </script>

@@ -1,7 +1,7 @@
 ---
 /**
  * §9 · contact form as a chat with Quptan (approved round 6, contact option C).
- * She asks for name, email and message one at a time, checks each answer, then delivers it to
+ * She asks for name, email and message one at a time, accepts any answer however short, then delivers it to
  * Radwa's inbox through Web3Forms (key in PUBLIC_WEB3FORMS_KEY). With no key set, or if sending
  * fails, she hands the visitor a ready-made email instead, so a message is never lost.
  * Without JS the visitor sees a plain email link.
@@ -58,13 +58,15 @@ const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
     const { key = '', endpoint = '', to = '' } = root.dataset;
     const send = form.querySelector<HTMLButtonElement>('.send')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    type Data = { name?: string; email?: string; message?: string };
+    type Data = { name?: string; email?: string; contact?: string; message?: string };
     const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let asked = false;
     const steps: [keyof Data, string | ((d: Data) => string), (x: string) => string][] = [
-      ['name', 'Hi! 👋 I’ll pass your message to Radwa. What’s your name?', (x) => (x.length ? '' : 'I didn’t catch that. Your name?')],
-      ['email', (d) => `Nice to meet you, ${d.name}! What email should she reply to?`, (x) => (EMAIL.test(x) ? '' : 'Hmm, that email doesn’t look right. Try again?')],
-      ['message', 'Great. What would you like to tell her?', (x) => (x.length >= 10 ? '' : 'A few more words, please 🙂')],
+      ['name', 'Hi! 👋 I’ll pass your message to Radwa. What’s your name?', () => ''],
+      ['email', (d) => `Nice to meet you, ${d.name}! What email should she reply to?`, (x) => { if (EMAIL.test(x) || asked) return ''; asked = true; return 'That doesn’t look like an email. Send it again, or any other way to reach you, or just say skip.'; }],
+      ['message', 'Great. What would you like to tell her?', () => ''],
     ];
+    /* any answer is fine, however short. Something that isn't an email gets one nudge, then she goes on without it */
     let data: Data = {};
     let k = 0;
     let started = false;
@@ -86,14 +88,14 @@ const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
       setTimeout(() => { ty.remove(); say(typeof t === 'function' ? t(data) : t); setMode(); if (focus) inp.focus({ preventScroll: true }); }, reduce ? 0 : 550);
     };
     const mailto = () => {
-      const body = `${data.message}\n\n— ${data.name} (${data.email})`;
+      const body = `${data.message}\n\n— ${data.name}${data.email || data.contact ? ` (${data.email || data.contact})` : ''}`;
       return `mailto:${to}?subject=${encodeURIComponent(`Hello from ${data.name}`)}&body=${encodeURIComponent(body)}`;
     };
     const addActions = (m: HTMLElement, mail: boolean) => {
       m.appendChild(document.createElement('br'));
       if (mail) { const a = document.createElement('a'); a.className = 'act'; a.href = mailto(); a.textContent = '✉ Open it in my email app'; m.appendChild(a); }
       const again = document.createElement('button'); again.type = 'button'; again.className = 'act ghost'; again.textContent = 'write another';
-      again.onclick = () => { data = {}; k = 0; inp.disabled = false; send.disabled = false; ask(); };
+      again.onclick = () => { data = {}; k = 0; asked = false; inp.disabled = false; send.disabled = false; ask(); };
       m.appendChild(again);
       log.scrollTop = log.scrollHeight;
     };
@@ -108,12 +110,12 @@ const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
       try {
         const r = await fetch(endpoint, {
           method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ access_key: key, subject: `Portfolio message from ${data.name}`, from_name: 'Quptan · portfolio', name: data.name, email: data.email, replyto: data.email, message: data.message, botcheck: trap ?? '' }),
+          body: JSON.stringify({ access_key: key, subject: `Portfolio message from ${data.name}`, from_name: 'Quptan · portfolio', name: data.name, ...(data.email ? { email: data.email, replyto: data.email } : { contact: data.contact }), message: data.message, botcheck: trap ?? '' }),
         });
         const j = await r.json().catch(() => ({}));
         sending.remove();
         if (!r.ok || !j.success) throw new Error(j.message || r.statusText);
-        addActions(say(`Done! Radwa will get it in her inbox and reply to ${data.email}. Thanks, ${data.name}! 💜`), false);
+        addActions(say(`Done! Radwa will get it in her inbox${data.email ? ` and reply to ${data.email}` : ''}. Thanks, ${data.name}! 💜`), false);
       } catch {
         sending.remove();
         addActions(say('Oops, I couldn’t deliver it just now. Tap below to send the same message from your email app.'), true);
@@ -127,7 +129,9 @@ const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
       say(x, 'u'); inp.value = ''; inp.style.height = '';
       const err = steps[k][2](x);
       if (err) { setTimeout(() => say(err), reduce ? 0 : 350); return; }
-      data[steps[k][0]] = x; k++;
+      /* not an email (a phone number, a handle): she still gets it, as typed */
+      if (steps[k][0] === 'email' && !EMAIL.test(x)) { data.email = ''; data.contact = x; } else data[steps[k][0]] = x;
+      k++;
       if (k < steps.length) ask(); else deliver();
     });
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });

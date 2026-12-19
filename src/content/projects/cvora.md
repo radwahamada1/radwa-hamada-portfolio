@@ -23,7 +23,7 @@ breakdown:
   - group: Packaging & testing
     items: ["PyInstaller frozen build with self-test", "Inno Setup per-user installer and clean uninstaller", "pytest suite (79 tests)"]
 repo: https://github.com/radwahamada1/CVora
-media: {"frame": "popup", "bar": "CVora · browser extension", "shots": [{"src": "cvora-popup.webp", "cap": "The browser extension, paired with the desktop app and waiting for a job page"}]}
+media: {"frame": "screen", "bar": "CVora · browser extension", "shots": [{"src": "cvora-popup.webp", "cap": "The browser extension, paired with the desktop app and waiting for a job page"}]}
 source: CVora README and implementation tracker
 ---
 

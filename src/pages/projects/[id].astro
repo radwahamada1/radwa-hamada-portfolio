@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import SparkLogo from '../../components/SparkLogo.astro';
+import BackButton from '../../components/BackButton.astro';
 import NightToggle from '../../components/NightToggle.astro';
 import MathMoment from '../../components/MathMoment.astro';
 import { person } from '../../data/site';
@@ -19,10 +19,10 @@ const { Content } = await render(entry);
 const d = entry.data;
 const num = String(d.order).padStart(2, '0');
 ---
-<Base title={`${d.title} · ${person.first} ${person.last}`} description={d.tagline} showMap={false}>
+<Base title={`${d.title} · ${person.first} ${person.last}`} description={d.tagline} chapter="experiments">
   <article class="project">
     <header class="topbar">
-      <a class="brand" href="/#experiments"><SparkLogo size={30} /><span>← back to experiments</span></a>
+      <BackButton href="/#experiments" to="“what I build”" />
       <NightToggle />
     </header>
 
@@ -67,16 +67,21 @@ const num = String(d.order).padStart(2, '0');
     </div>
 
     <nav class="pager" aria-label="More experiments">
-      {prev ? <a href={`/projects/${prev.id}/`}>← {prev.data.title}</a> : <span></span>}
-      {next ? <a href={`/projects/${next.id}/`}>{next.data.title} →</a> : <a href="/#road">my path →</a>}
+      {prev ? <a class="nav-btn" href={`/projects/${prev.id}/`}>← {prev.data.title}</a> : <span></span>}
+      {next ? <a class="nav-btn" href={`/projects/${next.id}/`}>{next.data.title} →</a> : <a class="nav-btn" href="/#road">my path →</a>}
     </nav>
   </article>
 </Base>
 
 <style>
   .project { max-width: 1120px; padding-block: var(--s-5) var(--s-8); display: grid; gap: var(--s-7); }
-  .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); }
-  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-mono); font-size: 13px; font-weight: 600; }
+  /* stays in reach while reading; only its buttons catch clicks */
+  .topbar { position: sticky; z-index: 12; top: calc(var(--nb-t) + 12px); display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); pointer-events: none; }
+  .topbar > :global(*) { pointer-events: auto; position: relative; }
+  /* text scrolling up fades into the paper before it reaches the buttons */
+  .topbar::before { content: ""; position: absolute; inset: -14px -10px -16px; background: linear-gradient(var(--paper) 78%, transparent); }
+  .topbar > :global(.night-toggle:not([aria-pressed="true"])) { background: var(--paper); }
+  @media (max-width: 760px) { .topbar { top: 46px; margin-top: 26px; } .topbar::before { top: -48px; } }
   .head { position: relative; display: grid; gap: var(--s-3); padding-right: 140px; }
   h1 { font-size: var(--t-hero); font-weight: 800; letter-spacing: -0.05em; line-height: .9; font-size: clamp(3rem, 1rem + 7vw, 7rem); }
   .tagline { font-size: var(--t-lg); color: var(--muted); max-width: 46ch; }
@@ -111,9 +116,7 @@ const num = String(d.order).padStart(2, '0');
   .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .chips li { font-family: var(--f-mono); font-size: 12px; border: 1px solid var(--ink); border-radius: 6px; padding: 2px 8px; }
   .src { font-size: 11px; color: var(--muted); }
-  .pager { display: flex; justify-content: space-between; gap: var(--s-4); border-top: 1.5px solid var(--ink); padding-top: var(--s-4); font-family: var(--f-mono); font-size: 13px; }
-  .pager a { text-decoration: none; }
-  .pager a:hover { text-decoration: underline; text-decoration-color: var(--marker); text-decoration-thickness: 3px; }
+  .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-4); border-top: 1.5px solid var(--ink); padding-top: var(--s-4); font-family: var(--f-mono); font-size: 13px; }
   @media (max-width: 860px) {
     .layout { grid-template-columns: 1fr; }
     .meta { position: static; }

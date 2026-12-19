@@ -10,16 +10,17 @@ import '../styles/global.css';
 import MarginMap from '../components/MarginMap.astro';
 import Loader from '../components/Loader.astro';
 import NotebookFrame from '../components/NotebookFrame.astro';
+import ImageViewer from '../components/ImageViewer.astro';
 import Terminal from '../components/Terminal.astro';
 import QuptanGreeting from '../components/QuptanGreeting.astro';
 import DeskIntro from '../components/DeskIntro.astro';
 import { person } from '../data/site';
 
-interface Props { title?: string; description?: string; showMap?: boolean; intro?: boolean }
+interface Props { title?: string; description?: string; /** on a story or project page: the chapter it belongs to */ chapter?: string; intro?: boolean }
 const {
   title = `${person.first} ${person.last} · ${person.role}`,
   description = `${person.first} ${person.last} is a ${person.role} in ${person.city}, building AI products and the communities around them.`,
-  showMap = true,
+  chapter,
   intro = false,
 } = Astro.props;
 ---
@@ -58,12 +59,13 @@ const {
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="rail" aria-hidden="true"></div>
-    {showMap && <MarginMap />}
+    <MarginMap chapter={chapter} />
     <main id="main" class="page">
       <slot />
     </main>
     <Loader />
-    <NotebookFrame tabs={showMap} />
+    <NotebookFrame chapter={chapter} />
+    <ImageViewer />
     <Terminal />
     <QuptanGreeting />
     {intro && <DeskIntro />}

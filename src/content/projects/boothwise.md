@@ -19,7 +19,7 @@ breakdown:
   - group: Privacy
     items: ["Searches use company and role names only", "Contact details removed from the saved CV text", "Never applies, registers or uploads for you"]
 repo: https://github.com/radwahamada1/boothwise
-media: {"frame": "square", "bar": "Boothwise · demo", "note": "frames from the demo video, made-up CV", "shots": [{"src": "boothwise-verify.webp", "cap": "A script checks every job. The AI can't call one open"}, {"src": "boothwise-roles.webp", "cap": "The roles each company is hiring for, and whether you qualify"}, {"src": "boothwise-match.webp", "cap": "Each match quotes your CV word for word"}, {"src": "boothwise-route.webp", "cap": "Who to visit first, and what to say at the booth"}]}
+media: {"frame": "screen", "bg": "#121414", "bar": "Boothwise · demo", "note": "frames from the demo video, made-up CV", "shots": [{"src": "boothwise-verify.webp", "cap": "A script checks every job. The AI can't call one open"}, {"src": "boothwise-roles.webp", "cap": "The roles each company is hiring for, and whether you qualify"}, {"src": "boothwise-match.webp", "cap": "Each match quotes your CV word for word"}, {"src": "boothwise-route.webp", "cap": "Who to visit first, and what to say at the booth"}]}
 source: Boothwise README
 ---
 

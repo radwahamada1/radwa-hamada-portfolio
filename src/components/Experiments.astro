@@ -1,25 +1,13 @@
 ---
 /**
  * §3 · experiments (approved round 6, option C · spotlight).
- * An index of projects on the left; the chosen one fills a big card with its value, key features,
- * technologies, status and a GitHub link (shown only when the project has a public repo).
- * Round 8b (approved layout B): real screenshots / clips of the project sit beside the text in a frame
- * that fits what was captured; they cycle on their own, thumbnails pick one, a click shows it full size.
- * Round 10: RADAR shows its real side panel live in an iframe, plus its Anna app and Agensi skill forms.
- * Without JS every card is shown, one under another, with its first screen.
+ * An index of projects on the left; the chosen one fills a big card (ProjectCard, the same for every project).
+ * Without JS every card is shown, one under another.
  */
 import { getCollection } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
 const projects = (await getCollection('projects')).filter((p) => !p.data.fun).sort((a, b) => a.data.order - b.data.order);
-/* key features: one from each part of the project in turn (lists of providers / app libraries are skipped), up to 5 */
-const feats = (p: (typeof projects)[number]) => {
-  const groups = p.data.breakdown.filter((g) => !/provider|^app$/i.test(g.group)).map((g) => g.items);
-  const out: string[] = [];
-  for (let r = 0; out.length < 5 && groups.some((g) => g[r]); r++) groups.forEach((g) => { if (g[r] && out.length < 5) out.push(g[r]); });
-  return out;
-};
 const pad = (n: number) => String(n).padStart(2, '0');
-const M = '/projects/';
-const isVid = (src: string) => src.endsWith('.mp4');
 const count = (m: NonNullable<(typeof projects)[number]['data']['media']>) => {
   const n = m.shots.length, v = m.frame === 'video';
   return `${v ? '▶' : '▣'} ${n} ${v ? (n > 1 ? 'clips' : 'clip') : (n > 1 ? 'screens' : 'screen')}`;
@@ -30,121 +18,14 @@ const count = (m: NonNullable<(typeof projects)[number]['data']['media']>) => {
     {projects.map((p, i) => (
       <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
         {p.data.title}<small class="mono">exp. {pad(p.data.order)} · {p.data.stamp}</small>
-        {p.data.live ? <small class="mono cam live-dot">● live demo inside</small> : p.data.media && <small class="mono cam">{count(p.data.media)}</small>}
+        {p.data.live ? <small class="mono cam live-dot">● live demo inside</small> : <small class="mono cam">{p.data.media ? count(p.data.media) : '👋 say hi to her'}</small>}
       </button>
     ))}
   </div>
   <div class="panels">
     {projects.map((p, i) => (
-      <article class={`card spot${i === 0 ? ' on' : ''}`} role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`card-${p.id}`} tabindex="0">
-        <span class="big" aria-hidden="true">{pad(p.data.order)}</span>
-        <div class={`grid${p.data.media || p.data.live ? '' : ' solo'}`}>
-        <div class="text">
-        <header class="top">
-          <span class="num mono">exp. {pad(p.data.order)} · {p.data.year}</span>
-          <span class="stamp">{p.data.stamp}</span>
-        </header>
-        <h3 id={`card-${p.id}`}><span class="t">{p.data.title}</span></h3>
-        <p class="tl">{p.data.tagline}</p>
-        <div class="cols">
-          <div>
-            <h4 class="mono">key features</h4>
-            <ul class="feats">{feats(p).map((f) => <li>{f}</li>)}</ul>
-          </div>
-          <div>
-            <h4 class="mono">AI &amp; tech</h4>
-            <ul class="chips" aria-label="Key AI technologies">{p.data.ai.map((s) => <li>{s}</li>)}</ul>
-            <h4 class="mono st">status</h4>
-            <p class="status">{p.data.status}</p>
-          </div>
-        </div>
-        <div class="acts">
-          {p.data.repo && (
-            <a class="btn gh" href={p.data.repo} target="_blank" rel="noopener" aria-label={`${p.data.title} on GitHub`}>
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-              GitHub
-            </a>
-          )}
-          {p.data.demo && (
-            <a class="btn gh" href={p.data.demo} target="_blank" rel="noopener" aria-label={`${p.data.title} live demo`}>Live demo <span aria-hidden="true">↗</span></a>
-          )}
-          <a class="btn" href={`/projects/${p.id}/`} aria-label={`Details: ${p.data.title}`}>Details <span aria-hidden="true">→</span></a>
-          <span class="nav">
-            <button type="button" data-nav="-1" aria-label="Previous project">←</button>
-            <button type="button" data-nav="1" aria-label="Next project">→</button>
-          </span>
-        </div>
-        </div>
-        {p.data.live && (
-          <figure class="screen live" data-live>
-            <span class="tape" aria-hidden="true"></span>
-            <div class="modes" role="group" aria-label={`Ways to use ${p.data.title}`}>
-              <button type="button" data-m="0" aria-pressed="true">Chrome side panel <i class="mono">live</i></button>
-              {(p.data.also ?? []).map((a, j) => <button type="button" data-m={j + 1} aria-pressed="false">{a.name}</button>)}
-            </div>
-            <div class="mode on" data-m="0">
-              <div class="frame f-live">
-                <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>{p.data.live.bar}</span><b class="mono">● live</b></div>
-                <iframe data-src={p.data.live.src} title={`${p.data.title} live demo: the real side panel with sample data`} loading="lazy" referrerpolicy="no-referrer"></iframe>
-              </div>
-              <figcaption class="cap"><span>{p.data.live.cap}</span></figcaption>
-            </div>
-            {(p.data.also ?? []).map((a, j) => (
-              <div class="mode" data-m={j + 1} hidden>
-                <div class="frame f-wide">
-                  <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>{a.bar}</span></div>
-                  <div class="view" role="button" tabindex="0" aria-label="See this screen full size">
-                    {a.shots.map((sh, k) => <img class={`shot${k === 0 ? ' on' : ''}`} src={M + sh.src} alt={sh.cap} loading="lazy" decoding="async" />)}
-                  </div>
-                </div>
-                <figcaption class="cap"><span class="ct">{a.shots[0].cap}</span>{a.note && <small class="mono">{a.note}</small>}</figcaption>
-                {a.shots.length > 1 && (
-                  <div class="thumbs">
-                    {a.shots.map((sh, k) => (
-                      <button type="button" data-k={k} data-cap={sh.cap} aria-pressed={k === 0 ? 'true' : 'false'} aria-label={`Screen ${k + 1}: ${sh.cap}`}>
-                        <img src={M + sh.src} alt="" loading="lazy" decoding="async" />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </figure>
-        )}
-        {!p.data.live && p.data.media && (
-          <figure class="screen" data-screen>
-            <span class="tape" aria-hidden="true"></span>
-            <div class={`frame f-${p.data.media.frame}`}>
-              <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>{p.data.media.bar}</span></div>
-              <div class="view" role="button" tabindex="0" aria-label="See this screen full size">
-                {p.data.media.shots.map((sh, k) => isVid(sh.src)
-                  ? <video class={`shot${k === 0 ? ' on' : ''}`} data-src={M + sh.src} poster={sh.poster ? M + sh.poster : undefined} muted playsinline loop preload="none" aria-label={sh.cap}></video>
-                  : <img class={`shot${k === 0 ? ' on' : ''}`} src={M + sh.src} alt={sh.cap} loading="lazy" decoding="async" />)}
-                {p.data.media.frame === 'video' && <span class="playing mono" aria-hidden="true">▶ playing</span>}
-              </div>
-            </div>
-            <figcaption class="cap">
-              <span class="ct">{p.data.media.shots[0].cap}</span>
-              {p.data.media.note && <small class="mono">{p.data.media.note}</small>}
-            </figcaption>
-            {p.data.media.shots.length > 1 && (
-              <div class="thumbs">
-                {p.data.media.shots.map((sh, k) => (
-                  <button type="button" data-k={k} data-cap={sh.cap} aria-pressed={k === 0 ? 'true' : 'false'} aria-label={`Screen ${k + 1}: ${sh.cap}`}>
-                    <img src={M + (sh.poster ?? sh.src)} alt="" loading="lazy" decoding="async" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </figure>
-        )}
-        </div>
-      </article>
+      <ProjectCard project={p} tab first={i === 0} />
     ))}
-  </div>
-  <div class="lb" id="spot-lb" role="dialog" aria-modal="true" aria-label="Full-size screen" hidden>
-    <button type="button" class="lb-x" aria-label="Close">✕</button>
-    <div class="lb-in"></div>
   </div>
 </div>
 
@@ -162,130 +43,21 @@ const count = (m: NonNullable<(typeof projects)[number]['data']['media']>) => {
   .idx button:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
 
   .panels { display: grid; gap: var(--s-6); min-width: 0; }
-  .spot {
-    position: relative; overflow: hidden; display: grid; gap: var(--s-3); align-content: start; min-height: 440px;
-    padding: var(--s-6) var(--s-6) calc(var(--s-6) + 8px);
-    background-color: var(--paper);
-    background-image: repeating-linear-gradient(transparent 0 27px, var(--grid) 27px 28px);
-    border: 1.5px solid var(--ink); border-radius: var(--radius); box-shadow: 6px 6px 0 var(--ink);
-  }
-  .spot:focus-visible { outline: 3px solid var(--marker); outline-offset: 3px; }
-  /* with JS: only the chosen project is shown */
-  .spot-wrap.js .spot:not(.on) { display: none; }
-  .spot-wrap.js .spot.on.swap { animation: swap .45s cubic-bezier(.3, 1.2, .4, 1); }
-  @keyframes swap { from { opacity: 0; transform: translateX(30px) rotate(1deg); } }
-  .spot-wrap:not(.js) .nav { display: none; }
-
-  .big { position: absolute; right: -6px; top: -34px; font-weight: 800; font-size: 170px; line-height: 1; letter-spacing: -.06em; color: color-mix(in srgb, var(--pen) 9%, transparent); pointer-events: none; }
-  .top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); position: relative; }
-  .num { font-size: 12px; color: var(--pen); }
-  .stamp {
-    font-family: var(--f-mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; white-space: nowrap;
-    color: var(--pen); border: 1.8px solid var(--pen); border-radius: 5px; padding: 3px 7px; transform: rotate(-6deg);
-  }
-  h3 { font-size: clamp(2rem, 1.3rem + 2.4vw, 2.9rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; position: relative; }
-  /* marker highlight that follows the title onto every line it wraps to */
-  .t { background: linear-gradient(transparent 60%, var(--marker) 60% 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .06em; }
-  :global([data-theme="night"]) .spot .t { color: var(--marker-ink); background: var(--marker); }
-  .tl { color: var(--muted); font-size: var(--t-lg); max-width: 58ch; position: relative; }
-  .cols { display: grid; grid-template-columns: 1fr; gap: var(--s-4); margin-top: var(--s-2); position: relative; }
-  /* text on the left, the real screen on the right */
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-6); align-items: start; position: relative; }
-  .grid.solo { grid-template-columns: 1fr; }
-  .grid.solo .cols { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s-6); }
-  .text { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
   .idx .cam { color: var(--pen); font-size: 10px; }
-  .screen { position: relative; margin: 6px 0 0; min-width: 0; }
-  .tape { position: absolute; top: -10px; left: 50%; width: 90px; height: 22px; margin-left: -45px; background: color-mix(in srgb, var(--marker) 70%, transparent); transform: rotate(-3deg); z-index: 2; border: 1px solid #1B0F2E22; }
-  .frame { position: relative; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; box-shadow: 4px 5px 0 var(--ink); overflow: hidden; }
-  .bar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-bottom: 1.5px solid var(--ink); background: var(--paper-2); font: 600 11px var(--f-mono); color: var(--muted); }
-  .bar i { width: 9px; height: 9px; border-radius: 50%; border: 1.3px solid var(--ink); background: var(--paper); flex: none; }
-  .bar span { margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .view { position: relative; background: #fff; cursor: zoom-in; }
-  .view:focus-visible { outline: 3px solid var(--marker); outline-offset: -3px; }
-  .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: top center; opacity: 0; transition: opacity .45s ease; background: #fff; }
-  .shot.on { opacity: 1; }
-  .spot-wrap:not(.js) .shot:not(.on) { display: none; }
-  .f-browser .view { aspect-ratio: 4 / 3; }
-  .f-browser .shot { object-fit: cover; }
-  .f-video .view { aspect-ratio: 16 / 9; background: #2a3142; }
-  .f-video .shot { object-fit: cover; background: #2a3142; }
-  .f-panel { max-width: 290px; margin: 0 auto; border-radius: 22px; border-width: 2px; }
-  .f-panel .view { aspect-ratio: 380 / 760; }
-  .f-chart .view { aspect-ratio: 1005 / 547; }
-  .f-popup { max-width: 360px; margin: 0 auto; }
-  .f-popup .view { aspect-ratio: 640 / 520; }
-  .f-square { max-width: 460px; margin: 0 auto; }
-  .f-square .view { aspect-ratio: 1; background: #121414; }
-  .f-square .shot { background: #121414; }
-  .playing { position: absolute; left: 10px; bottom: 10px; font-size: 10.5px; font-weight: 600; color: #fff; background: #1B0F2Ecc; border-radius: 999px; padding: 3px 9px; }
-  .cap { font-family: var(--f-hand); font-size: 1.02rem; line-height: 1.35; color: var(--pen); margin: 10px 2px 0; min-height: 2.7em; text-align: center; }
-  .cap small { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
-  .thumbs { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
-  .thumbs button { all: unset; box-sizing: border-box; cursor: pointer; width: 54px; height: 38px; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; background: #fff; opacity: .55; transition: opacity .2s, transform .2s; }
-  .thumbs button img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-  .thumbs button[aria-pressed="true"] { opacity: 1; transform: translateY(-2px); box-shadow: 2px 2px 0 var(--ink); }
-  .thumbs button:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
-  .lb { position: fixed; inset: 0; z-index: 80; background: #1B0F2Ee6; display: grid; place-items: center; padding: 30px; }
-  .lb[hidden] { display: none; }
-  .lb-in { display: grid; justify-items: center; gap: 12px; }
-  .lb-in :global(img), .lb-in :global(video) { max-width: min(1200px, 92vw); max-height: 82vh; border-radius: 10px; background: #fff; box-shadow: 0 20px 60px #0008; }
-  .lb-in :global(p) { color: #fff; font-family: var(--f-hand); font-size: 1.1rem; text-align: center; }
-  .lb-x { position: absolute; top: 18px; right: 22px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; color: #1B0F2E; font-size: 18px; cursor: pointer; }
-  h4 { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pen); margin-bottom: 6px; }
-  h4.st { margin-top: var(--s-4); }
-  .feats { margin: 0; padding-left: 18px; font-size: .92rem; line-height: 1.55; display: grid; gap: 3px; }
-  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips li { font-family: var(--f-mono); font-size: 11.5px; border: 1px solid var(--pen); color: var(--pen); border-radius: 6px; padding: 1px 7px; background: var(--paper); }
-  .status { font-size: .9rem; line-height: 1.5; }
-  .acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: var(--s-3); position: relative; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 7px; font-family: var(--f-mono); font-size: 13px; font-weight: 600; text-decoration: none;
-    background: var(--ink); color: var(--paper); border: 1.5px solid var(--ink); border-radius: 999px; padding: 7px 16px;
-  }
-  .btn.gh { background: var(--paper); color: var(--ink); }
-  .btn svg { width: 15px; height: 15px; }
-  .btn span { transition: transform .2s ease; }
-  .btn:hover span, .btn:focus-visible span { transform: translateX(4px); }
-  .btn:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
-  .nav { margin-left: auto; display: flex; gap: 6px; }
-  .nav button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; font-size: 15px; }
-  .nav button:hover { background: var(--marker); color: var(--marker-ink); }
-  .nav button:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
-
+  .idx .live-dot { color: #0d8a5f; }
   @media (max-width: 900px) {
     .spot-wrap { grid-template-columns: 1fr; }
     .idx { position: static; flex-direction: row; overflow-x: auto; padding: 4px 4px 8px; scrollbar-width: thin; }
     .idx button { flex: none; }
     .idx button[aria-selected="true"] { transform: none; }
-    .grid { grid-template-columns: 1fr; }
-    .grid.solo .cols { grid-template-columns: 1fr; gap: var(--s-4); }
-    .spot { padding: var(--s-5); }
-    .big { font-size: 120px; }
   }
-  /* RADAR: the real side panel, live, plus its Anna app and Agensi skill forms */
-  .modes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 14px; position: relative; z-index: 3; }
-  .modes button { all: unset; cursor: pointer; font: 600 12px var(--f-mono); padding: 6px 12px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); transition: background-color .2s ease, transform .15s ease; }
-  .modes button i { font-style: normal; font-size: 10px; color: #0d8a5f; margin-left: 4px; }
-  .modes button:hover { background: var(--paper-2); }
-  .modes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: 2px 2px 0 var(--marker); }
-  .modes button[aria-pressed="true"] i { color: #3ee0a1; }
-  .modes button:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
-  .live .tape { top: 34px; }
-  .mode[hidden] { display: none; }
-  .mode.on { animation: mode-in .35s var(--ease-out); }
-  @keyframes mode-in { from { opacity: 0; transform: translateY(6px); } }
-  .f-live { max-width: 400px; margin: 0 auto; border-radius: 18px; border-width: 2px; }
-  .f-live .bar b { margin-left: auto; font-size: 10px; color: #0d8a5f; }
-  .f-live iframe { display: block; width: 100%; height: 640px; border: 0; background: #fff; }
-  .f-wide .view { aspect-ratio: 16 / 10; }
-  .f-wide .shot { object-fit: cover; object-position: top left; }
-  .idx .live-dot { color: #0d8a5f; }
-  @media (max-width: 560px) { .f-live iframe { height: 560px; } .f-live .bar b { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .spot-wrap.js .spot.on.swap { animation: none; } .idx button, .btn span, .shot, .thumbs button { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .idx button { transition: none; } }
 </style>
 
 <script>
+  import { mountScreen } from '../scripts/project-screen';
+  import { openViewer } from '../scripts/viewer';
+
   const wrap = document.getElementById('spot');
   if (wrap) {
     wrap.classList.add('js');
@@ -313,51 +85,8 @@ const count = (m: NonNullable<(typeof projects)[number]['data']['media']>) => {
       });
     });
     /* the real screens: cycle every few seconds on the shown project only; videos play only when shown */
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let timer = 0;
-    const screens = panels.map((panel) => {
-      const fig = panel.querySelector<HTMLElement>('[data-screen]');
-      if (!fig) return null;
-      const shots = Array.from(fig.querySelectorAll<HTMLImageElement | HTMLVideoElement>('.shot'));
-      const thumbs = Array.from(fig.querySelectorAll<HTMLButtonElement>('.thumbs button'));
-      const cap = fig.querySelector<HTMLElement>('.ct')!;
-      const caps = thumbs.length ? thumbs.map((t) => t.dataset.cap ?? '') : [cap.textContent ?? ''];
-      const isVideo = shots[0] instanceof HTMLVideoElement;
-      let k = 0;
-      const play = (on: boolean) => shots.forEach((s, j) => {
-        if (!(s instanceof HTMLVideoElement)) return;
-        if (on && j === k && !reduce) { if (!s.src) s.src = s.dataset.src ?? ''; s.currentTime = 0; s.play().catch(() => {}); } else s.pause();
-      });
-      const show = (i: number) => {
-        k = (i + shots.length) % shots.length;
-        shots.forEach((s, j) => s.classList.toggle('on', j === k));
-        thumbs.forEach((t, j) => t.setAttribute('aria-pressed', String(j === k)));
-        cap.textContent = caps[k];
-        play(true);
-      };
-      const auto = () => { clearInterval(timer); if (shots.length > 1 && !reduce) timer = window.setInterval(() => show(k + 1), isVideo ? 9000 : 4200); };
-      thumbs.forEach((t) => t.addEventListener('click', () => { show(Number(t.dataset.k)); auto(); }));
-      const view = fig.querySelector<HTMLElement>('.view')!;
-      view.addEventListener('mouseenter', () => clearInterval(timer));
-      view.addEventListener('mouseleave', auto);
-      const open = () => {
-        clearInterval(timer);
-        const s = shots[k];
-        const inner = lb.querySelector<HTMLElement>('.lb-in')!; inner.innerHTML = '';
-        const el = s instanceof HTMLVideoElement ? Object.assign(document.createElement('video'), { src: s.dataset.src ?? '', controls: true, autoplay: true, muted: true, loop: true, playsInline: true }) : Object.assign(document.createElement('img'), { src: s.src, alt: s.alt });
-        const p = document.createElement('p'); p.textContent = caps[k];
-        inner.append(el, p); lb.hidden = false; lbBack = view; lb.querySelector<HTMLButtonElement>('.lb-x')!.focus();
-      };
-      view.addEventListener('click', open);
-      view.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-      return { start: () => { show(0); auto(); }, stop: () => { clearInterval(timer); play(false); } };
-    });
-    const lb = wrap.querySelector<HTMLElement>('#spot-lb')!;
-    let lbBack: HTMLElement | null = null;
-    const closeLb = () => { if (lb.hidden) return; lb.hidden = true; lb.querySelector('.lb-in')!.innerHTML = ''; lbBack?.focus(); };
-    lb.addEventListener('click', (e) => { if (e.target === lb || (e.target as HTMLElement).closest('.lb-x')) closeLb(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLb(); });
-
+    let visible = false;
+    const screens = panels.map((panel) => { const fig = panel.querySelector<HTMLElement>('[data-screen]'); return fig ? mountScreen(fig) : null; });
     /* RADAR: switch between the live side panel and its other forms; the live panel loads only once it is shown */
     const theme = () => (document.documentElement.dataset.theme === 'night' ? 'dark' : 'light');
     const lives = panels.map((panel) => {
@@ -381,12 +110,7 @@ const count = (m: NonNullable<(typeof projects)[number]['data']['media']>) => {
           k = j; shots.forEach((s, i) => s.classList.toggle('on', i === j)); thumbs.forEach((x, i) => x.setAttribute('aria-pressed', String(i === j))); ct.textContent = t.dataset.cap ?? '';
         }));
         const view = mode.querySelector<HTMLElement>('.view')!;
-        const open = () => {
-          const inner = lb.querySelector<HTMLElement>('.lb-in')!; inner.innerHTML = '';
-          const p = document.createElement('p'); p.textContent = ct.textContent;
-          inner.append(Object.assign(document.createElement('img'), { src: shots[k].src, alt: shots[k].alt }), p);
-          lb.hidden = false; lbBack = view; lb.querySelector<HTMLButtonElement>('.lb-x')!.focus();
-        };
+        const open = () => openViewer(shots.map((s, i) => ({ src: s.getAttribute('src') ?? '', alt: s.alt, caption: thumbs[i]?.dataset.cap ?? ct.textContent ?? '' })), k, view);
         view.addEventListener('click', open);
         view.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
       });
@@ -394,7 +118,6 @@ const count = (m: NonNullable<(typeof projects)[number]['data']['media']>) => {
       return { load, live: () => btns[0].getAttribute('aria-pressed') === 'true' };
     });
     /* start the screens only while the section is on screen */
-    let visible = false;
     const sync = () => { const lv = lives[cur]; if (lv && visible && lv.live()) lv.load(); screens.forEach((sc, j) => { if (sc && j !== cur) sc.stop(); }); const sc = screens[cur]; if (sc) { if (visible) sc.start(); else sc.stop(); } };
     new IntersectionObserver((es) => { visible = es.some((x) => x.isIntersecting); sync(); }, { threshold: 0.15 }).observe(wrap);
     onShow = sync;

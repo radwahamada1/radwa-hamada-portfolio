@@ -1,0 +1,6 @@
+---
+/** The one "go back" control: same look and place on every chapter, story and project. */
+interface Props { href: string; to: string }
+const { href, to } = Astro.props;
+---
+<a class="nav-btn back" href={href}><span class="ar" aria-hidden="true">←</span> Back to {to}</a>

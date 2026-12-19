@@ -76,14 +76,24 @@ function draw(x: CanvasRenderingContext2D, p: Pose, face: string[]) {
   x.setTransform(base);
 }
 
+/** Her resting pose, drawn once into a canvas (the stage on her project card). */
+export async function rest(cv: HTMLCanvasElement) {
+  await preload();
+  const h = 900, k = h / VIEW.h; cv.height = h; cv.width = Math.round(VIEW.w * k);
+  const x = cv.getContext('2d')!;
+  x.setTransform(k, 0, 0, k, -VIEW.x * k, -VIEW.y * k);
+  draw(x, { root: [0, 0, 0] }, ['eyes_happy', 'mouth_smile']);
+}
+
 let playing = false;
 export async function greet(card: HTMLElement) {
   if (playing) return; playing = true;
   await preload();
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* she stands inside the project card (clipped by it), feet on its bottom edge, bubble beside her */
+  /* she stands on her stage (clipped by it), feet on its bottom edge, bubble beside her; her resting picture steps aside */
+  card.classList.add('greeting');
   const cw = card.clientWidth, ch = card.clientHeight;
-  const H = Math.round(Math.min(420, Math.max(240, ch * 0.66))), k = H / VIEW.h, W = Math.round(VIEW.w * k), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const H = Math.round(ch * 0.94), k = H / VIEW.h, W = Math.round(VIEW.w * k), dpr = Math.min(2, window.devicePixelRatio || 1);
   const layer = document.createElement('div'); layer.className = 'qp-layer in-card'; layer.setAttribute('aria-hidden', 'true');
   const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr; cv.style.width = `${W}px`; cv.style.height = `${H}px`;
   const bub = document.createElement('div'); bub.className = 'qp-bubble in-card';
@@ -98,12 +108,14 @@ export async function greet(card: HTMLElement) {
   LINES.forEach((l, i) => { if (i === LINES.length - 1) tt += PAUSE_BEFORE_LAST; starts.push(tt); tt += [...l].length * CH + 120; });
   const typedEnd = tt, bubOff = typedEnd + (reduce ? 1400 : 1800), T = bubOff + 650, WAVE: Pt = [1100, 3300], DOWN = T - 600;
   const t0 = performance.now();
-  const left = Math.max(8, cw - W - Math.max(16, cw * 0.04)), top = ch - H;
+  const left = Math.max(8, cw - W - cw * 0.07), top = ch - H;
   layer.style.transform = `translate(${left}px, ${top}px)`;
-  const place = () => {                            // bubble to her left, or above her when the card is narrow
+  /* the note takes the room that is left beside her, so it never covers her on a small screen */
+  const lap = cw < 320 ? 0.24 : 0.1;
+  bub.style.maxWidth = `${Math.min(215, left + W * lap - 8)}px`;
+  const place = () => {                            // bubble to her left
     const bw = bub.offsetWidth, bh = bub.offsetHeight;
-    let bx = left - bw + W * 0.1, by = Math.max(14, top + H * 0.1);
-    if (bx < 12) { bx = Math.max(12, Math.min(cw - bw - 12, left + W * 0.5 - bw * 0.6)); by = Math.max(12, top - bh + H * 0.12); }
+    const bx = Math.max(6, left - bw + W * lap), by = Math.max(10, Math.min(top + H * 0.1, ch - bh - 8));
     bub.style.left = `${bx}px`; bub.style.top = `${by}px`;
   };
   const typedAt = (t: number) => LINES.map((l, i) => { const c = [...l]; return c.slice(0, Math.max(0, Math.min(c.length, Math.floor((t - starts[i]) / CH)))).join(''); });
@@ -131,7 +143,7 @@ export async function greet(card: HTMLElement) {
     if (t > bubOn - 50) bub.classList.add('on');
     if (t > bubOn) typedAt(t).forEach((txt, i) => { const el = bub.querySelector<HTMLElement>(`.l${i}`)!; if (el.textContent !== txt) el.textContent = txt; });
     if (t > bubOff) bub.classList.add('off');
-    if (t < T) requestAnimationFrame(frame); else { layer.remove(); bub.remove(); sr.remove(); playing = false; }
+    if (t < T) requestAnimationFrame(frame); else { layer.remove(); bub.remove(); sr.remove(); card.classList.remove('greeting'); playing = false; }
   };
   requestAnimationFrame(frame);
 }

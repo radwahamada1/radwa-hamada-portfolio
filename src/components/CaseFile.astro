@@ -2,7 +2,7 @@
 /**
  * Gallery effect · case file (approved for Google MENA Tech Mentor).
  * A manila folder; clicking it opens the cover, the documents lift out and a SELECTED stamp lands.
- * Each document can then be opened full size. With reduced motion everything snaps into place.
+ * Each document then opens in the shared picture viewer. With reduced motion everything snaps into place.
  */
 import type { EventPhoto } from '../data/photos';
 interface Props { id: string; photos: EventPhoto[] }
@@ -11,15 +11,15 @@ const [poster, letter] = photos;
 ---
 {poster && letter && (
   <div class="case-wrap" data-case={id}>
-    <div class="case">
+    <div class="case" data-zoom-group>
       <div class="back" aria-hidden="true"></div>
-      <a class="doc poster" href={poster.src} target="_blank" rel="noopener" tabindex="-1" aria-label={`Open full size: ${poster.caption}`}>
+      <button type="button" class="doc poster" data-zoom={poster.src} data-zoom-cap={poster.caption ?? ''} tabindex="-1" aria-label={`Look closer: ${poster.caption}`}>
         <span class="clip" aria-hidden="true"></span>
         <img src={poster.src} alt={poster.alt} width={poster.width} height={poster.height} loading="lazy" decoding="async" />
-      </a>
-      <a class="doc letter" href={letter.src} target="_blank" rel="noopener" tabindex="-1" aria-label={`Open full size: ${letter.caption}`}>
+      </button>
+      <button type="button" class="doc letter" data-zoom={letter.src} data-zoom-cap={letter.caption ?? ''} tabindex="-1" aria-label={`Look closer: ${letter.caption}`}>
         <img src={letter.src} alt={letter.alt} width={letter.width} height={letter.height} loading="lazy" decoding="async" />
-      </a>
+      </button>
       <span class="stamp" aria-hidden="true">SELECTED</span>
       <button type="button" class="front" aria-expanded="false" aria-label="Open the case file">
         <span class="glass" aria-hidden="true"></span>
@@ -35,7 +35,7 @@ const [poster, letter] = photos;
   .case { position: relative; width: min(600px, 100%); aspect-ratio: 1.45 / 1; perspective: 1600px; }
   .back { position: absolute; inset: 8% 0 0 0; background: #C9A673; border-radius: 4px 10px 6px 6px; box-shadow: 0 18px 40px #1B0F2E35; }
   .back::before { content: ""; position: absolute; left: 6%; top: -9%; width: 30%; height: 10%; background: #C9A673; border-radius: 8px 8px 0 0; }
-  .doc { position: absolute; z-index: 2; display: block; box-shadow: 0 10px 24px #1B0F2E30; transition: transform .8s cubic-bezier(.2,.8,.2,1) .15s; }
+  .doc { border: 0; padding: 0; background: none; position: absolute; z-index: 2; display: block; box-shadow: 0 10px 24px #1B0F2E30; transition: transform .8s cubic-bezier(.2,.8,.2,1) .15s; }
   .doc img { display: block; width: 100%; height: auto; }
   .poster { left: 5%; top: 12%; width: 45%; transform: translate(8%, 10%) rotate(-2deg); }
   .clip { position: absolute; left: 46%; top: -14px; width: 14px; height: 44px; border: 3px solid #8E8E8E; border-radius: 8px; z-index: 2; }
@@ -84,20 +84,3 @@ const [poster, letter] = photos;
     .doc, .stamp, .front, .front .label, .glass { transition: none; }
   }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLElement>('[data-case]').forEach((root) => {
-    const caseEl = root.querySelector<HTMLElement>('.case')!;
-    const front = root.querySelector<HTMLButtonElement>('.front')!;
-    const hint = root.querySelector<HTMLElement>('.case-hint');
-    const docs = Array.from(root.querySelectorAll<HTMLAnchorElement>('.doc'));
-    front.addEventListener('click', () => {
-      caseEl.classList.add('open');
-      front.setAttribute('aria-expanded', 'true');
-      front.tabIndex = -1;
-      docs.forEach((d) => { d.tabIndex = 0; });
-      if (hint) hint.textContent = 'click a document to see it full size';
-      docs[0]?.focus({ preventScroll: true });
-    });
-  });
-</script>

@@ -1,0 +1,83 @@
+---
+/** The picture viewer (see scripts/viewer.ts). One per page, used by every gallery, project and the portrait. */
+---
+<dialog class="viewer" id="viewer" aria-label="Picture viewer">
+  <div class="vw-stage"></div>
+  <p class="vw-cap hand" aria-live="polite"></p>
+  <div class="vw-ui">
+    <button type="button" data-vw="prev" class="vw-nav" aria-label="Previous picture">←</button>
+    <span class="vw-count vw-nav"></span>
+    <button type="button" data-vw="next" class="vw-nav" aria-label="Next picture">→</button>
+    <button type="button" data-vw="out" aria-label="Zoom out">−</button>
+    <span class="vw-pct">100%</span>
+    <button type="button" data-vw="in" aria-label="Zoom in">+</button>
+    <button type="button" data-vw="close">close ✕</button>
+  </div>
+</dialog>
+
+<style is:global>
+  .viewer { border: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #160B26F2; color: #F8F0FF; overflow: hidden; }
+  .viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 12px; padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .viewer::backdrop { background: none; }
+  .vw-stage { position: relative; min-height: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; cursor: zoom-in; }
+  .vw-stage.zoomed { cursor: grab; }
+  .vw-stage.zoomed:active { cursor: grabbing; }
+  /* leaves room for the padding, the caption and the buttons */
+  .vw-pic { display: block; max-width: calc(100vw - 36px); max-height: calc(100dvh - 160px); width: auto; height: auto; border-radius: 6px; background: #fff; transition: transform .25s var(--ease-out); will-change: transform; }
+  .vw-cap { text-align: center; color: #F8F0FF; font-size: 1.2rem; min-height: 1.3em; }
+  .vw-ui { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; font: 600 14px var(--f-mono); }
+  .vw-ui button { font: inherit; color: #F8F0FF; background: #2B1652; border: 1.5px solid #F8F0FF; border-radius: 999px; min-width: 42px; height: 40px; padding: 0 13px; cursor: pointer; }
+  .vw-ui button:hover:not(:disabled), .vw-ui button:focus-visible { background: #FFC928; color: #160B26; border-color: #FFC928; }
+  .vw-ui button:disabled { opacity: .4; cursor: default; }
+  .vw-count, .vw-pct { min-width: 3.4em; text-align: center; font-size: 13px; }
+  .viewer.single .vw-nav { display: none; }
+  @media (max-width: 480px) { .vw-ui { gap: 6px; } .vw-ui button { padding: 0 11px; min-width: 38px; } .vw-count, .vw-pct { min-width: 2.8em; } }
+  @media (prefers-reduced-motion: reduce) { .vw-pic { transition: none; } }
+
+  /* a picture that opens the viewer is a real button that looks like the picture */
+  .zoom { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: zoom-in; }
+  .zoom:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+  /* harder to save: no dragging out, no long-press menu */
+  img, video { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+</style>
+
+<script>
+  import { mountViewer, guardPictures, openViewer } from '../scripts/viewer';
+  import { mountReader } from '../scripts/reader';
+  mountViewer(); guardPictures(); mountReader();
+
+  /* gallery cards live on story pages that open and close, so their clicks are handled once, here, for all of them */
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const flip = t.closest<HTMLButtonElement>('.flip');
+    if (flip) {
+      const on = flip.getAttribute('aria-pressed') !== 'true';
+      flip.setAttribute('aria-pressed', String(on));
+      const hint = flip.parentElement?.querySelector('.flip-hint .t');
+      if (hint) hint.textContent = on ? 'click to turn it back' : 'click to turn it over';
+      return;
+    }
+    const closer = t.closest<HTMLButtonElement>('.flip-zoom');
+    if (closer) {
+      const wrap = closer.closest('[data-flip]')!;
+      const list = Array.from(wrap.querySelectorAll('.side')).map((s) => {
+        const im = s.querySelector('img')!;
+        return { src: im.getAttribute('src') ?? '', alt: im.alt, caption: s.querySelector('.cap')?.textContent ?? '' };
+      });
+      openViewer(list, wrap.querySelector('.flip')?.getAttribute('aria-pressed') === 'true' ? 1 : 0, closer);
+      return;
+    }
+    const front = t.closest<HTMLButtonElement>('.case .front');
+    if (front) {
+      const box = front.closest<HTMLElement>('.case')!;
+      box.classList.add('open');
+      front.setAttribute('aria-expanded', 'true');
+      front.tabIndex = -1;
+      const docs = box.querySelectorAll<HTMLElement>('.doc');
+      docs.forEach((d) => { d.tabIndex = 0; });
+      const hint = box.parentElement?.querySelector('.case-hint');
+      if (hint) hint.textContent = 'click a document to look closer';
+      docs[0]?.focus({ preventScroll: true });
+    }
+  });
+</script>

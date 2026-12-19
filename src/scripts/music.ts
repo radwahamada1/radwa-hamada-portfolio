@@ -133,9 +133,10 @@ class LoFi {
     if (this.playing) return;
     if (!this.ctx) this.setup();
     const ctx = this.ctx!;
-    await ctx.resume();
+    await ctx.resume();          // waits here until the browser allows sound
+    if (this.playing) return;
     this.playing = true;
-    this.step = 0; this.next = ctx.currentTime + 0.1;
+    this.next = ctx.currentTime + 0.1;
     this.out.gain.cancelScheduledValues(ctx.currentTime);
     this.out.gain.setValueAtTime(this.out.gain.value, ctx.currentTime);
     this.out.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 2.5);
@@ -144,6 +145,9 @@ class LoFi {
     this.tick();
     window.dispatchEvent(new Event('nb-music'));
   }
+
+  /** Holds the tune where it is (tab hidden) and picks it up from the same note. */
+  hold(on: boolean) { if (this.playing && this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
 
   stop() {
     if (!this.playing || !this.ctx) return;
@@ -171,18 +175,17 @@ export function mountMusic(btn: HTMLButtonElement) {
     show();
   });
   /* if it was on last time, it comes back with the visitor's first click or key (browsers block sound before that) */
-  let wanted = false;
-  try { wanted = localStorage.getItem(KEY) === '1'; } catch { /* storage blocked */ }
+  let wanted = false, live = false;
+  try { wanted = localStorage.getItem(KEY) === '1'; live = sessionStorage.getItem(KEY) === '1'; } catch { /* storage blocked */ }
+  window.addEventListener('nb-music', () => { try { sessionStorage.setItem(KEY, music.playing ? '1' : '0'); } catch { /* storage blocked */ } });
   if (wanted) {
+    /* it was playing a moment ago in this tab: carry on by itself where the browser allows it */
+    if (live) void music.start().then(show);
     const resume = (e: Event) => { if ((e.target as HTMLElement)?.closest?.('#nb-music')) return; music.start().then(show); };
     window.addEventListener('pointerdown', resume, { once: true });
     window.addEventListener('keydown', resume, { once: true });
   }
-  let hiddenStop = false;
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && music.playing) { hiddenStop = true; music.stop(); show(); }
-    else if (!document.hidden && hiddenStop) { hiddenStop = false; music.start().then(show); }
-  });
+  document.addEventListener('visibilitychange', () => music.hold(document.hidden));
   window.addEventListener('nb-music', show);
   show();
 }

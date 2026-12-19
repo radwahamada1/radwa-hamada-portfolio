@@ -1,12 +1,8 @@
 ---
-/**
- * Projects made for play (fun: true in their Markdown file), kept apart from the experiments above them.
- * Each one is a wide card: its clip on one side, a few things to try on the other.
- * The clip plays, muted, only while it is on screen; with reduced motion the still picture stays.
- */
+/** Projects made for play (fun: true in their Markdown file): their own section, with the same card as every other project. */
 import { getCollection } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
 const projects = (await getCollection('projects')).filter((p) => p.data.fun).sort((a, b) => a.data.order - b.data.order);
-const M = '/projects/';
 ---
 {projects.length > 0 && (
   <section class="fun" aria-labelledby="h-fun">
@@ -14,66 +10,22 @@ const M = '/projects/';
       <h3 id="h-fun">Just for fun</h3>
       <p class="hand">no AI, only play ✶</p>
     </header>
-    {projects.map((p) => {
-      const shot = p.data.media?.shots[0];
-      return (
-        <article class="toy" aria-labelledby={`fun-${p.id}`}>
-          {shot && (
-            <a class="print" href={p.data.demo ?? `/projects/${p.id}/`} target={p.data.demo ? '_blank' : undefined} rel="noopener" aria-label={`${p.data.title}: ${p.data.demo ? 'play with the live demo' : 'details'}`}>
-              <span class="tape" aria-hidden="true"></span>
-              {shot.src.endsWith('.mp4')
-                ? <video data-src={M + shot.src} poster={shot.poster ? M + shot.poster : undefined} width="960" height="540" muted loop playsinline preload="none" aria-hidden="true"></video>
-                : <img src={M + shot.src} alt={shot.cap} loading="lazy" decoding="async" />}
-              <span class="cap hand">{shot.cap}</span>
-            </a>
-          )}
-          <div class="text">
-            <h4 id={`fun-${p.id}`}><span>{p.data.title}</span></h4>
-            <p class="tl">{p.data.tagline}</p>
-            <ul>{p.data.breakdown[0].items.map((it) => <li>{it}</li>)}</ul>
-            <div class="acts">
-              {p.data.demo && <a class="btn main" href={p.data.demo} target="_blank" rel="noopener" aria-label={`Play with ${p.data.title}`}>Play with it <span aria-hidden="true">↗</span></a>}
-              {p.data.repo && <a class="btn" href={p.data.repo} target="_blank" rel="noopener" aria-label={`${p.data.title} on GitHub`}>GitHub</a>}
-              <a class="btn" href={`/projects/${p.id}/`} aria-label={`Details: ${p.data.title}`}>Details <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </article>
-      );
-    })}
+    {projects.map((p) => <ProjectCard project={p} />)}
   </section>
 )}
 
 <style>
   .fun { display: grid; gap: var(--s-5); margin-top: var(--s-6); padding-top: var(--s-6); border-top: 2px dashed var(--rule); }
+  .fun > :global(*) { min-width: 0; }
   header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
   h3 { font-size: var(--t-xl); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
   header p { color: var(--pen); font-size: 1.15rem; }
-  .toy { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s-6); align-items: center; }
-  .print { position: relative; display: block; padding: 10px 10px 6px; background: var(--print); box-shadow: 0 10px 26px #1B0F2E33; transform: rotate(-1.4deg); text-decoration: none; transition: transform .25s var(--ease-out); }
-  .print:hover { transform: none; }
-  .print:focus-visible { outline: 3px solid var(--marker); outline-offset: 3px; }
-  .print video, .print img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #1B0F2E; }
-  .cap { display: block; padding: 6px 4px 2px; text-align: center; color: #7928CA; font-size: 1.05rem; }
-  .tape { position: absolute; z-index: 1; left: 50%; top: -11px; width: 92px; height: 23px; margin-left: -46px; background: #FF75A8BB; transform: rotate(3deg); }
-  .text { display: grid; gap: var(--s-3); min-width: 0; }
-  h4 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.3rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.08; }
-  h4 span { background: linear-gradient(transparent 60%, #FF75A8AA 60% 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .06em; }
-  .tl { color: var(--muted); font-size: var(--t-lg); line-height: 1.5; }
-  ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: .92rem; line-height: 1.55; }
-  li::marker { color: var(--pen); }
-  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--s-2); }
-  .btn { display: inline-flex; gap: 7px; font-family: var(--f-mono); font-size: 13px; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 999px; padding: 7px 16px; }
-  .btn.main { background: var(--ink); color: var(--paper); }
-  .btn:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
-  @media (max-width: 900px) { .toy { grid-template-columns: 1fr; gap: var(--s-5); } }
-  @media (prefers-reduced-motion: reduce) { .print { transition: none; } }
 </style>
 
 <script>
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    const v = e.target as HTMLVideoElement;
-    if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src ?? ''; v.play().catch(() => {}); } else v.pause();
-  }), { threshold: 0.25 });
-  if (!still) document.querySelectorAll<HTMLVideoElement>('.fun video').forEach((v) => io.observe(v));
+  import { mountScreen } from '../scripts/project-screen';
+  document.querySelectorAll<HTMLElement>('.fun [data-screen]').forEach((fig) => {
+    const screen = mountScreen(fig);
+    new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) screen.start(); else screen.stop(); }, { threshold: 0.2 }).observe(fig);
+  });
 </script>
