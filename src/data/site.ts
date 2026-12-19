@@ -70,10 +70,11 @@ export const brief = 'AI Engineer, creative problem solver, and passionate leade
  * Social profiles for "say hi". A link appears only when its url is filled in.
  * Use full profile URLs, e.g. 'https://github.com/username'.
  */
-export const socials: { id: 'github' | 'linkedin' | 'x' | 'huggingface' | 'kaggle' | 'medium'; label: string; url: string | null }[] = [
+export const socials: { id: 'github' | 'linkedin' | 'x' | 'huggingface' | 'kaggle' | 'agensi' | 'medium'; label: string; url: string | null }[] = [
   { id: 'github', label: 'GitHub', url: 'https://github.com/radwahamada1' },
   { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/radwa-hamada-197755248/' },
   { id: 'kaggle', label: 'Kaggle', url: 'https://www.kaggle.com/radwahamada' },
+  { id: 'agensi', label: 'Agensi', url: 'https://www.agensi.io/creators/radwa-hamada' },
   { id: 'huggingface', label: 'Hugging Face', url: null },
   { id: 'x', label: 'X', url: null },
   { id: 'medium', label: 'Medium', url: null },

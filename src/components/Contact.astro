@@ -9,6 +9,7 @@ const icons: Record<string, string> = {
   github: '<path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>',
   linkedin: '<path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/>',
   kaggle: '<path fill="currentColor" d="M18.83 23.6c-.02.27-.15.4-.4.4h-3.08c-.19 0-.35-.08-.48-.24l-5.08-6.47-1.42 1.35v4.96c0 .27-.13.4-.4.4H5.6c-.27 0-.4-.13-.4-.4V.4c0-.27.13-.4.4-.4h2.37c.27 0 .4.13.4.4v14.25l6.07-6.15c.15-.16.31-.24.48-.24h3.17c.17 0 .28.08.34.23.04.17.02.3-.07.37l-6.43 6.22 6.7 8.28c.1.1.13.21.1.34Z"/>',
+  agensi: '<g fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(.4 6.8) scale(.1815)"><path d="M25 3H51M24 54H51M25 3 13.5 24M14 36 24 54M50 3 61 24M60 36 51 54M78 3H104M78 54H104M78 3 68 24M68 36 78 54M104 3 115 24M114 36 105 54M1 29.8H25M50 29.8H75M103 29.8H127"/></g>',
   gmail: '<path fill="currentColor" d="M24 5.46v13.91c0 .9-.73 1.64-1.64 1.64h-3.82V11.73L12 16.64l-6.55-4.91V21H1.64C.73 21 0 20.27 0 19.37V5.46c0-2.02 2.31-3.18 3.93-1.96L5.45 4.64 12 9.55l6.55-4.91 1.52-1.14C21.69 2.28 24 3.44 24 5.46Z"/>',
   phone: '<path d="M6.6 3.5h3l1.5 4.2-2 1.3a12 12 0 0 0 5.9 5.9l1.3-2 4.2 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>',
 };
@@ -77,7 +78,8 @@ const links = [
     .bar { flex-direction: column; justify-content: center; text-align: center; }
     .icons { justify-content: center; }
   }
-  @media (max-width: 480px) { .icons a span { display: none; } .icons a { padding: 12px; } }
+  @media (max-width: 480px) { .icons { gap: 8px; } .icons a span { display: none; } .icons a { padding: 11px; } }
+  @media (max-width: 370px) { .icons { max-width: 160px; } }
   @media (prefers-reduced-motion: reduce) { .icons a { transition: none; } }
 </style>
 
