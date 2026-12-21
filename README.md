@@ -118,7 +118,7 @@ None of these are audio files. The browser generates them all with the Web Audio
 The same graph as chapter 2. Arrows mean "then".
 
 ```mermaid
-flowchart LR
+flowchart TD
   A(["Huawei ICT · Cloud Platinum<br/>2022–23"]) --> B("founded GDSC EELU<br/>Aug 2023")
   A --> F("Huawei ICT · Computing Platinum<br/>2024–25")
   B --> C("Google MENA · Tech Mentor<br/>Mar–Jun 2024")
