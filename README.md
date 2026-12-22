@@ -152,6 +152,7 @@ flowchart TD
 | 🎓 | [**CogniAdvisor**](https://github.com/radwahamada1/-AI-Academic-Advisor) | Academic advising that builds conflict-free study plans and answers bylaw questions in plain language | built |
 | 🧭 | [**Boothwise**](https://github.com/radwahamada1/boothwise) | Give your AI agent a job fair link and your CV, and it tells you which booths to visit and which jobs are really open | free · open source |
 | ✍️ | [**Wordgait**](https://github.com/radwahamada1/wordgait) | A skill that makes AI write like you | v1.2.0 · open source |
+| 📝 | [**Quizpilot**](https://github.com/radwahamada1/quizpilot) | A Chrome side panel that works through practice quizzes with Gemini: it picks each answer, clicks it and checks the click worked | v1.0.0 · free |
 | 🌙 | [**Evening on the Nile**](https://github.com/radwahamada1/nile-street) | Just for fun: a pixel-art Egyptian street for your desktop wallpaper, where everyone dances when you play a song. [Live demo](https://radwahamada1.github.io/nile-street/) | live |
 
 The site opens each project in the notebook, with its real screens and an honest status stamp.
